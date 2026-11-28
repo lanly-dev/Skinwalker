@@ -33,6 +33,14 @@
 import framePlate from '../assets/frankenstein-frame.webp'
 import miniPlate from '../assets/frankenstein-mini.webp'
 import miniDialFace from '../assets/frankenstein-mini-dial-face.webp'
+// The mini hand's small gear turns over an inpainted copy of its own socket,
+// and the green wire that crosses it is lifted back out in front. Both the
+// gear and the close bolt's X face are 1:1 plate crops, so the painted look
+// survives the two live layers.
+import miniGear from '../assets/frankenstein-mini-gear.webp?no-inline'
+import miniGearBed from '../assets/frankenstein-mini-gear-bed.webp?no-inline'
+import miniGearWire from '../assets/frankenstein-mini-gear-wire.webp?no-inline'
+import miniCloseFace from '../assets/frankenstein-mini-close-face.webp?no-inline'
 // Kept as files, never inlined: the renderer's CSP allows 'self' only, so a
 // data: URL background would be refused.
 import eyeOrb from '../assets/frankenstein-eye.webp?no-inline'
@@ -58,6 +66,13 @@ const MINI_SIZE = { width: 300, height: 368, minWidth: 240, minHeight: 294 }
  *  the old 60, on Dracula's ~30, so a long title is read rather than raced. */
 const DRIFT_SPEED = 30
 const DRIFT_GLIDE = 0.8
+
+/** Mini gear: a full turn in 7s while a track plays, eased up from rest and
+ *  coasting back down after a pause, so the idle hand is still. */
+const GEAR_SPEED = 360 / 7
+const GEAR_SPIN_UP = 0.4
+const GEAR_COAST = 1
+const GEAR_REST = 1.2
 
 /** Forehead equalizer: the reference build's 9 × 5 block grid. */
 const EQ_COLS = 9
@@ -205,6 +220,8 @@ interface FrEls {
   minimizePin: HTMLButtonElement
   miniPin: HTMLButtonElement
   miniPlay: HTMLButtonElement
+  miniGear: HTMLImageElement
+  miniCloseFace: HTMLImageElement
 }
 
 export class FrankensteinSkin implements Skin {
@@ -220,6 +237,13 @@ export class FrankensteinSkin implements Skin {
   private eyeRaf = 0
   private mini = false
   private fitTimer: number | undefined
+
+  /** The mini hand's turning parts (the gear and the X close face) share one
+   *  angle and speed, integrated from frame time so a pause can coast instead
+   *  of freezing mid-tooth. */
+  private gearAngle = 0
+  private gearVel = 0
+  private gearLast = 0
 
   private freqData: Uint8Array<ArrayBuffer> | null = null
 
@@ -245,6 +269,9 @@ export class FrankensteinSkin implements Skin {
   mount(player: Player): void {
     this.player = player
     this.mini = false
+    this.gearAngle = 0
+    this.gearVel = 0
+    this.gearLast = 0
     const app = document.getElementById('app')!
     document.documentElement.dataset.skin = this.id
 
@@ -412,6 +439,14 @@ export class FrankensteinSkin implements Skin {
            compass needle and play dial are the close, restore and play
            buttons, so the mini keeps the full skin's anatomy-as-UI rule. -->
       <div class="fr-mini">
+        <!-- Four plate crops, bottom to top: the gear's socket with the gear
+             inpainted out (so its static teeth never ghost through the turning
+             one), the gear, the wire that stays in front of it, and the crisp
+             X face that turns with the gear. The buttons above stay the hits. -->
+        <img class="fr-mini-gear-bed" src="${miniGearBed}" alt="" draggable="false" />
+        <img class="fr-mini-gear" src="${miniGear}" alt="" draggable="false" />
+        <img class="fr-mini-wire" src="${miniGearWire}" alt="" draggable="false" />
+        <img class="fr-mini-close-face" src="${miniCloseFace}" alt="" draggable="false" />
         <button class="fr-mini-close" type="button" aria-label="Close player"
                 title="Close player"></button>
         <button class="fr-mini-play" type="button" aria-label="Play"
@@ -506,6 +541,8 @@ export class FrankensteinSkin implements Skin {
       minimizePin: c.querySelector('.fr-pin-minimize')!,
       miniPin: c.querySelector('.fr-pin-mini')!,
       miniPlay: c.querySelector('.fr-mini-play')!,
+      miniGear: c.querySelector('.fr-mini-gear')!,
+      miniCloseFace: c.querySelector('.fr-mini-close-face')!,
     }
     this.els = els
 
@@ -764,6 +801,7 @@ export class FrankensteinSkin implements Skin {
   private enterMini(): void {
     if (!this.container || this.mini) return
     this.mini = true
+    this.gearLast = 0
     this.container.classList.add('mini-mode')
     window.skinwalker?.setWindowSize?.(MINI_SIZE)
     this.renderMiniPin()
@@ -774,6 +812,8 @@ export class FrankensteinSkin implements Skin {
   private exitMini(): void {
     if (!this.container || !this.mini) return
     this.mini = false
+    this.gearVel = 0
+    this.gearLast = 0
     this.container.classList.remove('mini-mode')
     window.skinwalker?.setWindowSize?.(STAGE_SIZE)
     this.renderMiniPin()
@@ -870,12 +910,13 @@ export class FrankensteinSkin implements Skin {
 
   // ── RAF loops ────────────────────────────────────────────────────────────────
 
-  private loop = (): void => {
+  private loop = (now: number): void => {
     this.rafId = requestAnimationFrame(this.loop)
     if (!this.player || !this.els) return
     this.drawVisualizer()
     this.paintTime()
     this.updatePlayState()
+    this.driveGear(now)
   }
 
   /** The iris follows the pointer and drifts on its own after a while. */
@@ -904,6 +945,30 @@ export class FrankensteinSkin implements Skin {
     this.eyeX += (tx - this.eyeX) * ease
     this.eyeY += (ty - this.eyeY) * ease
     els.iris.style.transform = `translate(${this.eyeX.toFixed(2)}px, ${this.eyeY.toFixed(2)}px)`
+  }
+
+  /** The mini hand's gear and X close face: a 7s turn while a track plays,
+   *  then an exponential coast to rest after the pause. Integrating real frame
+   *  time (rather than pausing a CSS animation) is what lets them slow to a
+   *  stop instead of freezing at the current angle. The loop already runs for
+   *  the visualizer; this writes a transform only while they are moving. The
+   *  CSS reduced-motion kill does not reach this script by design: the turn is
+   *  the requested cue, and it is already still whenever nothing plays. */
+  private driveGear(now: number): void {
+    const els = this.els
+    if (!els || !this.mini) return
+    const dt = Math.min(50, now - (this.gearLast || now - 16)) / 1000
+    this.gearLast = now
+    const playing = this.player?.audio.isPlaying ?? false
+    const target = playing ? GEAR_SPEED : 0
+    const tau = playing ? GEAR_SPIN_UP : GEAR_COAST
+    this.gearVel += (target - this.gearVel) * (1 - Math.exp(-dt / tau))
+    if (!playing && this.gearVel < GEAR_REST) this.gearVel = 0
+    if (this.gearVel === 0) return
+    this.gearAngle = (this.gearAngle + this.gearVel * dt) % 360
+    const turn = `rotate(${this.gearAngle.toFixed(2)}deg)`
+    els.miniGear.style.transform = turn
+    els.miniCloseFace.style.transform = turn
   }
 
   private onPointerAim = (e: PointerEvent): void => {

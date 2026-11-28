@@ -132,7 +132,8 @@ input[type="range"]::-moz-range-thumb {
   * { animation: none !important; transition-duration: 0.01ms !important; }
   /* The exceptions: a readout wider than its window cannot be read at all
      without the slow drift, so it keeps sliding even when the OS asks for
-     reduced motion. Nothing else in the player animates. */
+     reduced motion. Nothing else in the player animates in CSS; the mini
+     gear's turn is scripted by the skin and follows playback. */
   .dracula-skin .dr-title.is-marquee,
   .dracula-skin .dr-artist.is-marquee {
     animation: dr-slide var(--slide-dur, 8s) cubic-bezier(0.45, 0, 0.25, 1) infinite alternate !important;
@@ -1580,6 +1581,36 @@ input[type="range"]::-moz-range-thumb {
   display: block;
   background: var(--fr-mini-url) center / 100% 100% no-repeat;
   filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.5));
+}
+/* The small brass gear is a live layer. Its plate crop (98×96 at 346,960 on
+   the 1305×1600 art) turns over a bed that is the same crop with the gear
+   inpainted out, so the painted gear's static teeth never show through the
+   turning one's gaps; the green wire crossed that crop when it was cut, so it
+   is lifted back over the gear and stays put. The X face is its own crop at
+   the close plate's bbox, crisp and turned with the gear on the same angle;
+   the buttons above stay the hits. */
+.frankenstein-skin .fr-mini-gear-bed,
+.frankenstein-skin .fr-mini-gear,
+.frankenstein-skin .fr-mini-wire {
+  position: absolute;
+  left: 26.5134%;
+  top: 60%;
+  width: 7.5096%;
+  height: 6%;
+  pointer-events: none;
+}
+/* The turn itself is scripted (FrankensteinSkin.driveGear): it eases up while
+   a track plays and coasts to rest after a pause, so the idle hand is still
+   and no CSS animation can freeze it mid-tooth. */
+.frankenstein-skin .fr-mini-gear { will-change: transform; }
+.frankenstein-skin .fr-mini-close-face {
+  position: absolute;
+  left: 48.6590%;
+  top: 13.5625%;
+  width: 7.8161%;
+  height: 6.25%;
+  pointer-events: none;
+  will-change: transform;
 }
 .frankenstein-skin .fr-mini button {
   /* Rim colour as an RGB triplet, so hover and playing share one gradient. */
