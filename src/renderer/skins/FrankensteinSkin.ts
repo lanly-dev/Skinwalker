@@ -74,6 +74,15 @@ const GEAR_SPIN_UP = 0.4
 const GEAR_COAST = 1
 const GEAR_REST = 1.2
 
+/** Thin spectrum ring inside the play dial: 64 bars, four mirrored groups of
+ *  sixteen built from eight bands, so the ring keeps fourfold symmetry. */
+const PLAY_EQ_BARS = 64
+const PLAY_EQ_PER_QUADRANT = 16
+const PLAY_EQ_LEVELS = 8
+const PLAY_EQ_OUTER = 160
+const PLAY_EQ_MIN = 3
+const PLAY_EQ_MAX = 62
+
 /** Forehead equalizer: the reference build's 9 × 5 block grid. */
 const EQ_COLS = 9
 const EQ_ROWS = 5
@@ -222,6 +231,7 @@ interface FrEls {
   miniPlay: HTMLButtonElement
   miniGear: HTMLImageElement
   miniCloseFace: HTMLImageElement
+  miniEqCanvas: HTMLCanvasElement
 }
 
 export class FrankensteinSkin implements Skin {
@@ -244,6 +254,7 @@ export class FrankensteinSkin implements Skin {
   private gearAngle = 0
   private gearVel = 0
   private gearLast = 0
+  private playEq = new Float32Array(PLAY_EQ_LEVELS)
 
   private freqData: Uint8Array<ArrayBuffer> | null = null
 
@@ -450,7 +461,7 @@ export class FrankensteinSkin implements Skin {
         <button class="fr-mini-close" type="button" aria-label="Close player"
                 title="Close player"></button>
         <button class="fr-mini-play" type="button" aria-label="Play"
-                aria-pressed="false" title="Play / pause"><span class="fr-mini-pause" aria-hidden="true"></span></button>
+                aria-pressed="false" title="Play / pause"><span class="fr-mini-eq" aria-hidden="true"><canvas class="fr-mini-eq-canvas" width="344" height="344"></canvas></span><span class="fr-mini-pause" aria-hidden="true"></span></button>
         <button class="fr-mini-restore" type="button" aria-label="Back to the full player"
                 title="Back to the full player"></button>
       </div>
@@ -543,6 +554,7 @@ export class FrankensteinSkin implements Skin {
       miniPlay: c.querySelector('.fr-mini-play')!,
       miniGear: c.querySelector('.fr-mini-gear')!,
       miniCloseFace: c.querySelector('.fr-mini-close-face')!,
+      miniEqCanvas: c.querySelector('.fr-mini-eq-canvas')!,
     }
     this.els = els
 
@@ -917,6 +929,7 @@ export class FrankensteinSkin implements Skin {
     this.paintTime()
     this.updatePlayState()
     this.driveGear(now)
+    this.drawPlayEq()
   }
 
   /** The iris follows the pointer and drifts on its own after a while. */
@@ -969,6 +982,52 @@ export class FrankensteinSkin implements Skin {
     const turn = `rotate(${this.gearAngle.toFixed(2)}deg)`
     els.miniGear.style.transform = turn
     els.miniCloseFace.style.transform = turn
+  }
+
+  /** Thin radial spectrum around the play dial's inside: 64 bars, four mirrored
+   *  groups of sixteen from eight bands, so the ring keeps fourfold symmetry
+   *  as it turns with the gear. The outer tips stay just inside the painted rim
+   *  and the bars point inward. The bars are dark ink at 65% on their own
+   *  canvas over the painted dial; the layer is only visible while a track
+   *  plays. */
+  private drawPlayEq(): void {
+    const els = this.els
+    const p = this.player
+    if (!els || !p || !this.mini) return
+    const canvas = els.miniEqCanvas
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+    const w = canvas.width
+    const h = canvas.height
+    ctx.clearRect(0, 0, w, h)
+    if (!p.audio.isPlaying || !this.freqData) return
+
+    for (let i = 0; i < PLAY_EQ_LEVELS; i++) {
+      const bin = Math.min(this.freqData.length - 1, 2 + i * 14)
+      const raw = this.freqData[bin] / 255
+      const level = Math.min(1, Math.pow(raw, 0.6) * 1.35)
+      this.playEq[i] += (level - this.playEq[i]) * 0.45
+    }
+
+    const cx = w / 2
+    const cy = h / 2
+    const rot = (this.gearAngle * Math.PI) / 180
+    const step = (Math.PI * 2) / PLAY_EQ_BARS
+    ctx.lineCap = 'round'
+    ctx.lineWidth = 4.5
+    ctx.strokeStyle = 'rgba(28, 23, 16, 0.65)'
+    for (let i = 0; i < PLAY_EQ_BARS; i++) {
+      const k = i % PLAY_EQ_PER_QUADRANT
+      const level = this.playEq[k < PLAY_EQ_LEVELS ? k : PLAY_EQ_PER_QUADRANT - 1 - k]
+      const len = PLAY_EQ_MIN + level * PLAY_EQ_MAX
+      const a = rot + (i + 0.5) * step
+      const cos = Math.cos(a)
+      const sin = Math.sin(a)
+      ctx.beginPath()
+      ctx.moveTo(cx + cos * PLAY_EQ_OUTER, cy + sin * PLAY_EQ_OUTER)
+      ctx.lineTo(cx + cos * (PLAY_EQ_OUTER - len), cy + sin * (PLAY_EQ_OUTER - len))
+      ctx.stroke()
+    }
   }
 
   private onPointerAim = (e: PointerEvent): void => {

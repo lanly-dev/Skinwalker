@@ -1661,11 +1661,28 @@ input[type="range"]::-moz-range-thumb {
 .frankenstein-skin .fr-mini-close { left: 48.07%; top: 12.96%; width: 8.89%; height: 7.25%; }
 .frankenstein-skin .fr-mini-restore { left: 23.79%; top: 38.62%; width: 14.87%; height: 12.12%; }
 .frankenstein-skin .fr-mini-play { left: 48.74%; top: 46.43%; width: 26.36%; height: 21.50%; }
+/* Playing ring: a transparent canvas over the original painted dial draws
+   thin dark bars whose outer ends sit inside the rim and whose tips reach
+   inward. There is no extra bed image, so the painted outer ticks stay under
+   the moving bars; the canvas is hidden whenever playback is paused. */
+.frankenstein-skin .fr-mini-eq {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.frankenstein-skin .fr-mini-play.playing .fr-mini-eq { opacity: 1; }
+.frankenstein-skin .fr-mini-eq-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 /* Pause state (spec: .kiro/specs/frankenstein-mini-play.md). The triangle is
    baked into the plate, so while playing a crop of the dial face with the
    triangle painted out (frankenstein-mini-dial-face.webp, 170px around the
    glyph) covers it, and two bars are drawn in the glyph's dark ink, centred
-   on the dial (45.9% / 49.4% of this crop). */
+   on the dial (45.9% / 49.4% of this crop). The live ring above sits over the
+   painted outer ticks; the face and bars sit over it. */
 .frankenstein-skin .fr-mini-pause {
   position: absolute;
   left: 27.3%;
