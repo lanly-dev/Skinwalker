@@ -41,6 +41,10 @@ import miniGear from '../assets/frankenstein-mini-gear.webp?no-inline'
 import miniGearBed from '../assets/frankenstein-mini-gear-bed.webp?no-inline'
 import miniGearWire from '../assets/frankenstein-mini-gear-wire.webp?no-inline'
 import miniCloseFace from '../assets/frankenstein-mini-close-face.webp?no-inline'
+// The compass needle is lifted off an inpainted compass face so it can stutter
+// without the baked needle showing underneath.
+import miniCompassBed from '../assets/frankenstein-mini-compass-bed.webp?no-inline'
+import miniCompassNeedle from '../assets/frankenstein-mini-compass-needle.webp?no-inline'
 // Kept as files, never inlined: the renderer's CSP allows 'self' only, so a
 // data: URL background would be refused.
 import eyeOrb from '../assets/frankenstein-eye.webp?no-inline'
@@ -82,6 +86,12 @@ const PLAY_EQ_LEVELS = 8
 const PLAY_EQ_OUTER = 160
 const PLAY_EQ_MIN = 3
 const PLAY_EQ_MAX = 40
+/** Degrees either side of the painted needle that its pointer sweeps. */
+const COMPASS_SWEEP_DEG = 30
+/** Smallest random target magnitude for one swing; the largest is COMPASS_SWEEP_DEG. */
+const COMPASS_SWING_MIN_DEG = 5
+/** One pointer swing, one end to the other, in milliseconds. */
+const COMPASS_SWING_MS = 450
 
 /** Forehead equalizer: the reference build's 9 × 5 block grid. */
 const EQ_COLS = 9
@@ -231,6 +241,7 @@ interface FrEls {
   miniPlay: HTMLButtonElement
   miniGear: HTMLImageElement
   miniCloseFace: HTMLImageElement
+  miniCompassNeedle: HTMLImageElement
   miniEqCanvas: HTMLCanvasElement
 }
 
@@ -255,6 +266,13 @@ export class FrankensteinSkin implements Skin {
   private gearVel = 0
   private gearLast = 0
   private playEq = new Float32Array(PLAY_EQ_LEVELS)
+  private needleClock = 0
+  private needleLast = 0
+  private needleFrom = 0
+  private needleTo = 0
+  private needleSwingStart = 0
+  private needleSwinging = false
+  private needleDir = 1
 
   private freqData: Uint8Array<ArrayBuffer> | null = null
 
@@ -283,6 +301,13 @@ export class FrankensteinSkin implements Skin {
     this.gearAngle = 0
     this.gearVel = 0
     this.gearLast = 0
+    this.needleClock = 0
+    this.needleLast = 0
+    this.needleFrom = 0
+    this.needleTo = 0
+    this.needleSwingStart = 0
+    this.needleSwinging = false
+    this.needleDir = 1
     const app = document.getElementById('app')!
     document.documentElement.dataset.skin = this.id
 
@@ -450,14 +475,17 @@ export class FrankensteinSkin implements Skin {
            compass needle and play dial are the close, restore and play
            buttons, so the mini keeps the full skin's anatomy-as-UI rule. -->
       <div class="fr-mini">
-        <!-- Four plate crops, bottom to top: the gear's socket with the gear
+        <!-- Plate crops, bottom to top: the gear's socket with the gear
              inpainted out (so its static teeth never ghost through the turning
-             one), the gear, the wire that stays in front of it, and the crisp
-             X face that turns with the gear. The buttons above stay the hits. -->
+             one), the gear, the wire that stays in front of it, the crisp X face
+             that turns with the gear, and the compass face with its live needle.
+             The buttons above stay the hits. -->
         <img class="fr-mini-gear-bed" src="${miniGearBed}" alt="" draggable="false" />
         <img class="fr-mini-gear" src="${miniGear}" alt="" draggable="false" />
         <img class="fr-mini-wire" src="${miniGearWire}" alt="" draggable="false" />
         <img class="fr-mini-close-face" src="${miniCloseFace}" alt="" draggable="false" />
+        <img class="fr-mini-compass-bed" src="${miniCompassBed}" alt="" draggable="false" />
+        <img class="fr-mini-compass-needle" src="${miniCompassNeedle}" alt="" draggable="false" />
         <button class="fr-mini-close" type="button" aria-label="Close player"
                 title="Close player"></button>
         <button class="fr-mini-play" type="button" aria-label="Play"
@@ -554,6 +582,7 @@ export class FrankensteinSkin implements Skin {
       miniPlay: c.querySelector('.fr-mini-play')!,
       miniGear: c.querySelector('.fr-mini-gear')!,
       miniCloseFace: c.querySelector('.fr-mini-close-face')!,
+      miniCompassNeedle: c.querySelector('.fr-mini-compass-needle')!,
       miniEqCanvas: c.querySelector('.fr-mini-eq-canvas')!,
     }
     this.els = els
@@ -930,6 +959,7 @@ export class FrankensteinSkin implements Skin {
     this.updatePlayState()
     this.driveGear(now)
     this.drawPlayEq()
+    this.driveCompassNeedle(now)
   }
 
   /** The iris follows the pointer and drifts on its own after a while. */
@@ -1087,6 +1117,42 @@ export class FrankensteinSkin implements Skin {
       }
     }
     ctx.shadowBlur = 0
+  }
+
+  /** The compass/restore pointer: while a track plays it waves back and forth
+   *  inside the ±30° scale, easing through a new random opposite endpoint each
+   *  450ms swing so every arc is a different length. It pivots on its painted
+   *  tail, so only the pointer sweeps; paused, it holds its last angle. */
+  private driveCompassNeedle(now: number): void {
+    const els = this.els
+    const p = this.player
+    if (!els || !p || !this.mini || !p.audio.isPlaying) {
+      this.needleLast = 0
+      return
+    }
+    if (this.needleLast) this.needleClock += (now - this.needleLast) / 1000
+    this.needleLast = now
+    if (!this.needleSwinging) {
+      this.needleSwinging = true
+      this.nextCompassSwing()
+    }
+    let t = (this.needleClock - this.needleSwingStart) / (COMPASS_SWING_MS / 1000)
+    if (t >= 1) {
+      this.needleFrom = this.needleTo
+      this.nextCompassSwing()
+      t = (this.needleClock - this.needleSwingStart) / (COMPASS_SWING_MS / 1000)
+    }
+    const eased = 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, t)))
+    const angle = this.needleFrom + (this.needleTo - this.needleFrom) * eased
+    els.miniCompassNeedle.style.transform = `rotate(${angle.toFixed(2)}deg)`
+  }
+
+  /** Alternate to a new random opposite endpoint; the arc is |to - from|. */
+  private nextCompassSwing(): void {
+    this.needleDir = -this.needleDir
+    const magnitude = COMPASS_SWING_MIN_DEG + Math.random() * (COMPASS_SWEEP_DEG - COMPASS_SWING_MIN_DEG)
+    this.needleTo = this.needleDir * magnitude
+    this.needleSwingStart = this.needleClock
   }
 
   private paintTime(): void {

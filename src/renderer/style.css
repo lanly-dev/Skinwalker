@@ -1612,6 +1612,24 @@ input[type="range"]::-moz-range-thumb {
   pointer-events: none;
   will-change: transform;
 }
+/* The compass needle gets its own layer over an inpainted compass face, so the
+   baked needle cannot ghost under the moving pointer. Both use the restore
+   button's fitted circle; the button above stays the hit target. The needle pivots on
+   its painted tail tip (35.05% / 73.2% of the crop), so the base stays planted
+   while only the pointer sweeps; a centre pivot swung the tail around. */
+.frankenstein-skin .fr-mini-compass-bed,
+.frankenstein-skin .fr-mini-compass-needle {
+  position: absolute;
+  left: 23.79%;
+  top: 38.62%;
+  width: 14.87%;
+  height: 12.12%;
+  pointer-events: none;
+}
+.frankenstein-skin .fr-mini-compass-needle {
+  transform-origin: 35.05% 73.2%;
+  will-change: transform;
+}
 .frankenstein-skin .fr-mini button {
   /* Rim colour as an RGB triplet, so hover and playing share one gradient. */
   --fr-rim: 255, 184, 86;
