@@ -81,7 +81,7 @@ const PLAY_EQ_PER_QUADRANT = 16
 const PLAY_EQ_LEVELS = 8
 const PLAY_EQ_OUTER = 160
 const PLAY_EQ_MIN = 3
-const PLAY_EQ_MAX = 62
+const PLAY_EQ_MAX = 40
 
 /** Forehead equalizer: the reference build's 9 × 5 block grid. */
 const EQ_COLS = 9
@@ -1014,7 +1014,7 @@ export class FrankensteinSkin implements Skin {
     const rot = (this.gearAngle * Math.PI) / 180
     const step = (Math.PI * 2) / PLAY_EQ_BARS
     ctx.lineCap = 'round'
-    ctx.lineWidth = 4.5
+    ctx.lineWidth = 3
     ctx.strokeStyle = 'rgba(28, 23, 16, 0.65)'
     for (let i = 0; i < PLAY_EQ_BARS; i++) {
       const k = i % PLAY_EQ_PER_QUADRANT
