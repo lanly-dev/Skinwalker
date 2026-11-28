@@ -360,7 +360,13 @@ export class FrankensteinSkin implements Skin {
              progress and the bead ride on top of it. -->
         <div class="fr-scar">
           <span class="fr-scar-art" aria-hidden="true"></span>
-          <svg class="fr-scar-svg" viewBox="0 0 1280 1760" aria-hidden="true">
+          <!-- preserveAspectRatio="none": the plate and the scar layer are
+               stretched to the stage, so the seek's 1280×1760 space must
+               stretch with them. The default (xMidYMid meet) letterboxed the
+               path at a fixed 0.375 scale, and a resized window left the bead
+               and hit band floating off the stitched art. -->
+          <svg class="fr-scar-svg" viewBox="0 0 1280 1760" preserveAspectRatio="none"
+               aria-hidden="true">
             <path class="fr-scar-progress" d="${SCAR_PATH}" pathLength="1000"/>
             <circle class="fr-scar-thumb" r="23"/>
             <path class="fr-scar-hit" d="${SCAR_PATH}"/>
