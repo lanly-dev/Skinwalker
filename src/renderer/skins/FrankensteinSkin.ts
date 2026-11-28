@@ -1044,7 +1044,7 @@ export class FrankensteinSkin implements Skin {
     const rot = (this.gearAngle * Math.PI) / 180
     const step = (Math.PI * 2) / PLAY_EQ_BARS
     ctx.lineCap = 'round'
-    ctx.lineWidth = 3
+    ctx.lineWidth = 9
     ctx.strokeStyle = 'rgba(28, 23, 16, 0.65)'
     for (let i = 0; i < PLAY_EQ_BARS; i++) {
       const k = i % PLAY_EQ_PER_QUADRANT
