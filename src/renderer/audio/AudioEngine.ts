@@ -190,26 +190,30 @@ export class AudioEngine {
     if (wasPlaying) this.play()
   }
 
-  /** Decode the shipped whisper sample once. Safe to call on every mount; a
-   *  failed load only leaves the seek silent. */
+  /** Decode a shipped sample; a failed load returns null and only leaves
+   *  that seek effect silent. */
+  private async loadSample(url: string, label: string): Promise<AudioBuffer | null> {
+    try {
+      return await this.ctx.decodeAudioData(await this.readBytes(url))
+    } catch (err) {
+      console.warn(`${label} failed to load:`, err)
+      return null
+    }
+  }
+
+  /** Decode the shipped whisper sample once. Safe to call on every mount. */
   loadSeekWhisper(url: string): void {
-    this.seekSampleLoad ??= (async () => {
-      this.seekSample = await this.ctx.decodeAudioData(await this.readBytes(url))
-    })().catch((err) => {
-      console.warn('Seek whisper failed to load:', err)
+    this.seekSampleLoad ??= this.loadSample(url, 'Seek whisper').then((b) => {
+      this.seekSample = b
     })
   }
 
-  /** Decode the shipped bone-crunch sample once. Safe on every mount; a
-   *  failed load leaves the skeleton's seek silent. */
+  /** Decode the shipped bone-crunch sample once. Safe on every mount. */
   loadSeekCrack(url: string): void {
-    this.crackSampleLoad ??= (async () => {
-      this.crackSample = await this.ctx.decodeAudioData(await this.readBytes(url))
-    })().catch((err) => {
-      console.warn('Seek crack sample failed to load:', err)
+    this.crackSampleLoad ??= this.loadSample(url, 'Seek crack sample').then((b) => {
+      this.crackSample = b
     })
   }
-
   /** The mirrored sample, built on the first backward drag so a forward-only
    *  session never pays for it. */
   private reversedSeekSample(): AudioBuffer | null {

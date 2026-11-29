@@ -39,7 +39,7 @@ import { applySkinShape } from '../windowShape'
 import { openFolder } from '../openFiles'
 import { formatTime as fmt, durationLabel, probeDurations } from '../trackDurations'
 import type { Skin } from './Skin'
-import type { Player } from '../player/Player'
+import { logPlayError, type Player } from '../player/Player'
 
 /** Bars across the curtain. Fewer than the web build's 48 so each reads as a
  *  painted stripe rather than a hairline. */
@@ -981,6 +981,3 @@ function spectrumColor(t: number): string {
 }
 
 
-function logPlayError(err: unknown): void {
-  console.error('skinwalker: could not play track', err)
-}

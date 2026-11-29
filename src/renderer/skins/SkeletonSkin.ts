@@ -47,7 +47,7 @@ import { applySkinShape } from '../windowShape'
 import { openFolder } from '../openFiles'
 import { formatTime as fmt, durationLabel, probeDurations } from '../trackDurations'
 import type { Skin } from './Skin'
-import type { Player } from '../player/Player'
+import { logPlayError, type Player } from '../player/Player'
 
 /** Full 3:2 stage and the 620:622 face card the window shrinks to. */
 const STAGE_SIZE = { width: 960, height: 640, minWidth: 560, minHeight: 380 }
@@ -842,6 +842,3 @@ export class SkeletonSkin implements Skin {
 }
 
 
-function logPlayError(err: unknown): void {
-  console.error('skinwalker: could not play track', err)
-}

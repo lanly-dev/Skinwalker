@@ -59,7 +59,7 @@ import { applySkinShape } from '../windowShape'
 import { openFolder } from '../openFiles'
 import { formatTime as fmt, durationLabel, probeDurations } from '../trackDurations'
 import type { Skin } from './Skin'
-import type { Player } from '../player/Player'
+import { logPlayError, type Player } from '../player/Player'
 
 /** 1280×1760 at 0.375 — the plate's own proportions, cropped at the chest. */
 const STAGE_SIZE = { width: 480, height: 660, minWidth: 380, minHeight: 520 }
@@ -1181,6 +1181,3 @@ export class FrankensteinSkin implements Skin {
 }
 
 
-function logPlayError(err: unknown): void {
-  console.error('skinwalker: could not play track', err)
-}

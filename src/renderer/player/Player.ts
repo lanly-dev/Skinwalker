@@ -4,6 +4,11 @@
  */
 import { AudioEngine } from '../audio/AudioEngine'
 import type { Skin } from '../skins/Skin'
+
+/** Shared by every skin's play controls: a failed track logs, the UI stays. */
+export function logPlayError(err: unknown): void {
+  console.error('skinwalker: could not play track', err)
+}
 import { applySkinShape } from '../windowShape'
 import { saveLastSkinId } from '../lastSkin'
 
