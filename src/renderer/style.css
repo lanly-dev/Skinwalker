@@ -1582,16 +1582,35 @@ input[type="range"]::-moz-range-thumb {
   background: var(--fr-mini-url) center / 100% 100% no-repeat;
   filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.5));
 }
-/* The small brass gear is a live layer. Its plate crop (98×96 at 346,960 on
-   the 1305×1600 art) turns over a bed that is the same crop with the gear
-   inpainted out, so the painted gear's static teeth never show through the
-   turning one's gaps; the green wire crossed that crop when it was cut, so it
-   is lifted back over the gear and stays put. The X face is its own crop at
-   the close plate's bbox, crisp and turned with the gear on the same angle;
-   the buttons above stay the hits. */
-.frankenstein-skin .fr-mini-gear-bed,
-.frankenstein-skin .fr-mini-gear,
-.frankenstein-skin .fr-mini-wire {
+/* The big brass gear is a live layer. Its plate crop (300×288 at 245,870 on
+   the 1305×1600 art) turns counter-clockwise over a bed of its own: a
+   380×368 crop at 205,830 (40 art px of margin around the gear) whose gear
+   area is filled with the palm/plate tone sampled just outside its rim and
+   feathered back to plain plate well inside the bed's border, so the painted
+   gear never shows through the turning one's gaps and the bed's own edges
+   stay invisible against the hand. The small brass gear (98×96 at 346,960)
+   then turns clockwise on top of it, and the green wire that crossed the big
+   crop is lifted back over both gears and stays put. The X face is its own
+   crop at the close plate's bbox, crisp and turned with the small gear on the
+   same angle; the buttons above stay the hits. */
+.frankenstein-skin .fr-mini-big-gear-bed {
+  position: absolute;
+  left: 15.7088%;
+  top: 51.875%;
+  width: 29.1188%;
+  height: 23%;
+  pointer-events: none;
+}
+.frankenstein-skin .fr-mini-big-gear,
+.frankenstein-skin .fr-mini-big-wire {
+  position: absolute;
+  left: 18.7732%;
+  top: 54.375%;
+  width: 22.9885%;
+  height: 18%;
+  pointer-events: none;
+}
+.frankenstein-skin .fr-mini-gear {
   position: absolute;
   left: 26.5134%;
   top: 60%;
@@ -1599,10 +1618,13 @@ input[type="range"]::-moz-range-thumb {
   height: 6%;
   pointer-events: none;
 }
-/* The turn itself is scripted (FrankensteinSkin.driveGear): it eases up while
-   a track plays and coasts to rest after a pause, so the idle hand is still
-   and no CSS animation can freeze it mid-tooth. */
+/* The turn itself is scripted (FrankensteinSkin.driveGear): the big gear gets
+   the negative gear angle, so it meshes opposite the small gear; the pair
+   eases up while a track plays and coasts to rest after a pause, so the idle
+   hand is still and no CSS animation can freeze it mid-tooth. */
+.frankenstein-skin .fr-mini-big-gear,
 .frankenstein-skin .fr-mini-gear { will-change: transform; }
+.frankenstein-skin .fr-mini-big-gear { transform-origin: 50% 50%; }
 .frankenstein-skin .fr-mini-close-face {
   position: absolute;
   left: 48.6590%;

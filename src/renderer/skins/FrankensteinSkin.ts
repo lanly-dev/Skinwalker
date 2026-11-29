@@ -33,13 +33,14 @@
 import framePlate from '../assets/frankenstein-frame.webp'
 import miniPlate from '../assets/frankenstein-mini.webp'
 import miniDialFace from '../assets/frankenstein-mini-dial-face.webp'
-// The mini hand's small gear turns over an inpainted copy of its own socket,
-// and the green wire that crosses it is lifted back out in front. Both the
-// gear and the close bolt's X face are 1:1 plate crops, so the painted look
-// survives the two live layers.
+// The mini hand's big gear turns counter-clockwise over a bed cut from its own
+// socket, while the small gear turns clockwise over it; the green wire that
+// crosses the big gear is lifted back out in front. The gears and the close
+// bolt's X face are 1:1 plate crops, so the painted look survives the layers.
 import miniGear from '../assets/frankenstein-mini-gear.webp?no-inline'
-import miniGearBed from '../assets/frankenstein-mini-gear-bed.webp?no-inline'
-import miniGearWire from '../assets/frankenstein-mini-gear-wire.webp?no-inline'
+import miniBigGear from '../assets/frankenstein-mini-big-gear.webp?no-inline'
+import miniBigGearBed from '../assets/frankenstein-mini-big-gear-bed.webp?no-inline'
+import miniBigGearWire from '../assets/frankenstein-mini-big-gear-wire.webp?no-inline'
 import miniCloseFace from '../assets/frankenstein-mini-close-face.webp?no-inline'
 // The compass needle is lifted off an inpainted compass face so it can stutter
 // without the baked needle showing underneath.
@@ -239,6 +240,7 @@ interface FrEls {
   minimizePin: HTMLButtonElement
   miniPin: HTMLButtonElement
   miniPlay: HTMLButtonElement
+  miniBigGear: HTMLImageElement
   miniGear: HTMLImageElement
   miniCloseFace: HTMLImageElement
   miniCompassNeedle: HTMLImageElement
@@ -259,9 +261,9 @@ export class FrankensteinSkin implements Skin {
   private mini = false
   private fitTimer: number | undefined
 
-  /** The mini hand's turning parts (the gear and the X close face) share one
-   *  angle and speed, integrated from frame time so a pause can coast instead
-   *  of freezing mid-tooth. */
+  /** The mini hand's turning parts share one angle and speed, integrated from
+   *  frame time so a pause can coast instead of freezing mid-tooth: the small
+   *  gear and the X close face turn clockwise, the big gear counter-clockwise. */
   private gearAngle = 0
   private gearVel = 0
   private gearLast = 0
@@ -475,14 +477,17 @@ export class FrankensteinSkin implements Skin {
            compass needle and play dial are the close, restore and play
            buttons, so the mini keeps the full skin's anatomy-as-UI rule. -->
       <div class="fr-mini">
-        <!-- Plate crops, bottom to top: the gear's socket with the gear
-             inpainted out (so its static teeth never ghost through the turning
-             one), the gear, the wire that stays in front of it, the crisp X face
-             that turns with the gear, and the compass face with its live needle.
-             The buttons above stay the hits. -->
-        <img class="fr-mini-gear-bed" src="${miniGearBed}" alt="" draggable="false" />
+        <!-- Plate crops, bottom to top: the big gear's socket with both gears
+             inpainted out (so the painted teeth never ghost through the turning
+             big gear), the big gear that turns counter-clockwise, the small
+             gear that turns clockwise, the green wire that stays in front of
+             both, the crisp X face that turns with the small gear, and the
+             compass face with its live needle. The buttons above stay the
+             hits. -->
+        <img class="fr-mini-big-gear-bed" src="${miniBigGearBed}" alt="" draggable="false" />
+        <img class="fr-mini-big-gear" src="${miniBigGear}" alt="" draggable="false" />
         <img class="fr-mini-gear" src="${miniGear}" alt="" draggable="false" />
-        <img class="fr-mini-wire" src="${miniGearWire}" alt="" draggable="false" />
+        <img class="fr-mini-big-wire" src="${miniBigGearWire}" alt="" draggable="false" />
         <img class="fr-mini-close-face" src="${miniCloseFace}" alt="" draggable="false" />
         <img class="fr-mini-compass-bed" src="${miniCompassBed}" alt="" draggable="false" />
         <img class="fr-mini-compass-needle" src="${miniCompassNeedle}" alt="" draggable="false" />
@@ -580,6 +585,7 @@ export class FrankensteinSkin implements Skin {
       minimizePin: c.querySelector('.fr-pin-minimize')!,
       miniPin: c.querySelector('.fr-pin-mini')!,
       miniPlay: c.querySelector('.fr-mini-play')!,
+      miniBigGear: c.querySelector('.fr-mini-big-gear')!,
       miniGear: c.querySelector('.fr-mini-gear')!,
       miniCloseFace: c.querySelector('.fr-mini-close-face')!,
       miniCompassNeedle: c.querySelector('.fr-mini-compass-needle')!,
@@ -990,13 +996,15 @@ export class FrankensteinSkin implements Skin {
     els.iris.style.transform = `translate(${this.eyeX.toFixed(2)}px, ${this.eyeY.toFixed(2)}px)`
   }
 
-  /** The mini hand's gear and X close face: a 7s turn while a track plays,
-   *  then an exponential coast to rest after the pause. Integrating real frame
-   *  time (rather than pausing a CSS animation) is what lets them slow to a
-   *  stop instead of freezing at the current angle. The loop already runs for
-   *  the visualizer; this writes a transform only while they are moving. The
-   *  CSS reduced-motion kill does not reach this script by design: the turn is
-   *  the requested cue, and it is already still whenever nothing plays. */
+  /** The mini hand's gears and X close face: a 7s turn while a track plays,
+   *  then an exponential coast to rest after the pause. The small gear and the
+   *  X turn one way; the big gear is given the negative angle so the pair mesh
+   *  in opposite directions. Integrating real frame time (rather than pausing a
+   *  CSS animation) is what lets them slow to a stop instead of freezing at the
+   *  current angle. The loop already runs for the visualizer; this writes a
+   *  transform only while they are moving. The CSS reduced-motion kill does not
+   *  reach this script by design: the turn is the requested cue, and it is
+   *  already still whenever nothing plays. */
   private driveGear(now: number): void {
     const els = this.els
     if (!els || !this.mini) return
@@ -1012,6 +1020,7 @@ export class FrankensteinSkin implements Skin {
     const turn = `rotate(${this.gearAngle.toFixed(2)}deg)`
     els.miniGear.style.transform = turn
     els.miniCloseFace.style.transform = turn
+    els.miniBigGear.style.transform = `rotate(${(-this.gearAngle).toFixed(2)}deg)`
   }
 
   /** Thin radial spectrum around the play dial's inside: 64 bars, four mirrored
