@@ -26,7 +26,8 @@ import draculaFrameUrl from '../assets/dracula-frame.webp'
 import draculaBatUrl from '../assets/dracula-bat.webp'
 /** The seek whisper: "strange whispers" by u_5hx6qi66bg, used under the
  *  Pixabay Content License; playback slices it. Re-encoded from the source
- *  MP3 to 48 kbps Opus/WebM (348 KB -> 66 KB) with levels within 0.1 dB. */
+ *  MP3 to 48 kbps Opus/WebM (348 KB -> 66 KB) with levels within 0.1 dB:
+ *  https://pixabay.com/sound-effects/horror-strange-whispers-415245 */
 import draculaSeekWhisperUrl from '../assets/dracula-seek-whisper.webm'
 import draculaCapeGlowUrl from '../assets/dracula-cape-glow.png'
 import draculaToolsUrl from '../assets/dracula-tools.webp'
