@@ -27,7 +27,7 @@ UNVERIFIED = could not be checked here.
 | 14 | Third-party music licensed | PASS (attribution in app UNVERIFIED) | `public/tracks/README.md` and README credit Kevin MacLeod, CC BY 4.0, with source URLs. The track list in `src/renderer/main.ts` shows "Kevin MacLeod" as artist. Whether the license text is shown in the packaged app was not checked. |
 | 15 | Synthetic track artist label | UNVERIFIED (risk) | `src/renderer/main.ts` labels a track "Bathory • Eternal Night". Bathory is a real band. The tracks README says it is "fictional styling". Cheapest fix: rename the label. |
 | 16 | Art and image provenance | UNVERIFIED | No license or source for the five plate/layer images in `src/renderer/assets/`. [MAINTAINER: state source and tool.] |
-| 17 | Fonts | FAIL | 2026-11-26: Pirata One is bundled (`src/renderer/assets/fonts/pirata-one.woff2`, `@font-face` in `style.css`) and the CSS credits SIL OFL 1.1 at `assets/fonts/OFL.txt`, but that file does not exist; the OFL requires the licence text to ship with the font. `Cinzel Decorative` is still named without a font file and falls back to system fonts. |
+| 17 | Fonts | PASS (Pirata One); UNVERIFIED (Cinzel) | 2026-11-29: `src/renderer/assets/fonts/OFL.txt` is tracked (added in `ae47f11`) next to `pirata-one.woff2`. `Cinzel Decorative` is still named in CSS without a font file and falls back to system fonts. |
 | 18 | Typecheck passes | PASS | `npm run typecheck` exit 0 (re-run 2026-11-22 at `9c67d6d`). |
 | 19 | Build passes | PASS | `npm run build` exit 0 (re-run 2026-11-22 at `9c67d6d`). |
 | 20 | Tests pass | N/A | The repo has no test script and no tests. |
@@ -45,6 +45,8 @@ UNVERIFIED = could not be checked here.
 | 32 | Return from Skeleton or Frankenstein | PASS (from source) | All three skins have a next-skin control (2026-11-22 and 2026-11-23). Not clicked in the running app. |
 | 33 | Ten required controls per skin | PASS (from source) | 2026-11-24: all three skin files wire close, minimize, next skin, open folder, mini, play/pause, prev/next, seek, volume and the playlist (grep of `src/renderer/skins/*Skin.ts`). Not clicked in the running app. |
 | 34 | Installer contains only what the app needs | PASS | 2026-11-24: `build.files` in `package.json` limits the asar to `out/**`, `resources/**`, `package.json`. `npx @electron/asar list` shows only those (26.95 MB, was 238.7 MB). See `.kiro/specs/code-asset-optimization.md`. |
+| 35 | Third-party audio in the app | UNVERIFIED | 2026-11-29: `src/renderer/assets/dracula-seek-whisper.webm` and `skeleton-seek-crack.mp3` ship in the build with no source or licence recorded anywhere in the repo. [MAINTAINER: name the source and licence.] |
+| 36 | Build has no `data:` URLs (CSP) | PASS | 2026-11-29: `assetsInlineLimit: 0` (`d99bbd0`); `npm run build` output contains 0 `data:image` or `data:audio` URLs. |
 
 ## Open Risks (need the maintainer)
 

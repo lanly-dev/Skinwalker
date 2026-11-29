@@ -19,8 +19,9 @@ Skinwalker is an Electron desktop media player where **the skin is a living Hall
 ## Features
 
 - **3 Monster Skins:** Dracula (flagship), Skeleton, Frankenstein. Each carries a "Change skin" control (Dracula's hover tool row, Skeleton's right bone icons, Frankenstein's brass skin pin), so you can cycle through all three; the order wraps back to Dracula. The app reopens on the last skin used.
-- **Audio:** local MP3/WAV playback through the Web Audio API. The three bundled WAV demo tracks were synthesized offline by `npm run generate-tracks`; the app itself does not synthesize audio at runtime.
+- **Audio:** playback through the Web Audio API. "Open folder" loads every audio file in a folder and its subfolders, sorted by name, and replaces the playlist; durations are read from file headers. The three bundled WAV demo tracks were synthesized offline by `npm run generate-tracks`.
 - **Real-Time Visualizer:** Driven by Web Audio API AnalyserNode
+- **Seek sounds:** scrubbing Dracula's blood line plays a short whisper (reversed when dragging backward); scrubbing the Skeleton's seek plays a bone crunch.
 - **Animated blood drops:** Dracula's blood line has six painted drops that stretch, snap and fall (CSS animation).
 - **Shaped Window:** the window is clipped to the monster silhouette with `setShape` (code path runs on Windows and Linux, skipped on macOS). Checked on Windows only that the packaged app launches; the clipped shape and Linux are UNVERIFIED.
 - **Bundled Tracks:** 6 demo tracks: 3 synthesized WAVs and 3 Kevin MacLeod MP3s (CC BY 4.0)
@@ -97,7 +98,8 @@ MIT — See [LICENSE](LICENSE) file for details.
 
 ## Credits
 
+- **Seek sound samples:** `src/renderer/assets/dracula-seek-whisper.webm`, `src/renderer/assets/skeleton-seek-crack.mp3` [MAINTAINER: name the source and licence of each, or say you recorded them]
 - **Demo Music:** Kevin MacLeod (incompetech.com) — Licensed under CC BY 4.0
-- **Font:** Pirata One by Rodrigo Fuenzalida and Nicolas Massi, SIL Open Font License 1.1 [MAINTAINER: add `src/renderer/assets/fonts/OFL.txt`]
+- **Font:** Pirata One by Rodrigo Fuenzalida and Nicolas Massi, SIL Open Font License 1.1 (licence: `src/renderer/assets/fonts/OFL.txt`)
 - **Synthesis Algorithm:** Inspired by boba.page reference implementation
 - **Built With:** Kiro (steering, hooks, workflow, and spec-guided feature work) alongside other development tools

@@ -1,6 +1,6 @@
 # Frankenstein Mini Player Hotspots
 
-**Status:** Implemented in the working tree, not committed (see notes); in-app check pending
+**Status:** Implemented (box lines committed by the maintainer with their rim-light edits in 78f6ec3; the play dial was re-fit again in `frankenstein-mini-play.md`); in-app check pending
 **Created:** 2026-11-26
 **Owner:** Maintainer
 **Implementation:** Kiro
