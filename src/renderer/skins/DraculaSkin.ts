@@ -24,6 +24,9 @@
  */
 import draculaFrameUrl from '../assets/dracula-frame.webp'
 import draculaBatUrl from '../assets/dracula-bat.webp'
+/** The seek whisper: "strange whispers" by u_5hx6qi66bg, used under the
+ *  Pixabay Content License; playback slices it. */
+import draculaSeekWhisperUrl from '../assets/dracula-seek-whisper.mp3'
 import draculaCapeGlowUrl from '../assets/dracula-cape-glow.png'
 import draculaToolsUrl from '../assets/dracula-tools.webp'
 import draculaHandLeftUrl from '../assets/dracula-hand-glow-left.webp'
@@ -185,6 +188,8 @@ export class DraculaSkin implements Skin {
   private lastFrame = 0
 
   private seeking = false
+  /** True while a pointer drag holds the track paused for the scrub. */
+  private scrubbing = false
   /** Last seek value, so the scrub's whisper follows the drag's speed */
   private lastSeekValue = 0
   /** Kick envelope: fast attack, quick decay, so the curtain thumps. */
@@ -218,6 +223,8 @@ export class DraculaSkin implements Skin {
     this.container.innerHTML = this.template()
     app.innerHTML = ''
     app.appendChild(this.container)
+    // Seek sound: decoded once, then played as reversed slices.
+    void player.audio.loadSeekWhisper(draculaSeekWhisperUrl)
 
     this.freqData = new Uint8Array(player.audio.analyser.frequencyBinCount) as Uint8Array<ArrayBuffer>
     this.waveData = new Uint8Array(128) as Uint8Array<ArrayBuffer>
@@ -385,12 +392,11 @@ export class DraculaSkin implements Skin {
     // every input event would stutter, as in the web version). The scrub also
     // silences the track — the whisper and the spot you are dragging to are
     // all that should sound — and playback resumes where you let go.
-    let scrubbing = false
     let scrubMoved = false
     let scrubWasPlaying = false
 
     const endScrub = (): void => {
-      scrubbing = false
+      this.scrubbing = false
       this.seeking = false
       if (!scrubWasPlaying) return
       scrubWasPlaying = false
@@ -403,28 +409,28 @@ export class DraculaSkin implements Skin {
     }
 
     els.seek.addEventListener('pointerdown', () => {
-      scrubbing = true
+      this.scrubbing = true
       scrubMoved = false
       scrubWasPlaying = p.audio.isPlaying
       if (scrubWasPlaying) p.audio.pause()
     })
     els.seek.addEventListener('pointerup', () => {
-      if (!scrubbing) return
+      if (!this.scrubbing) return
       if (!scrubMoved) {
         // A press that changed nothing fires no `change`; bring the sound back.
         endScrub()
         return
       }
       // `change` normally lands in the same gesture; if it does not, commit.
-      window.setTimeout(() => { if (scrubbing) commitScrub() }, 0)
+      window.setTimeout(() => { if (this.scrubbing) commitScrub() }, 0)
     })
     els.seek.addEventListener('pointercancel', () => {
-      if (scrubbing) commitScrub()
+      if (this.scrubbing) commitScrub()
     })
 
     els.seek.addEventListener('input', () => {
       this.seeking = true
-      if (scrubbing) scrubMoved = true
+      if (this.scrubbing) scrubMoved = true
       const value = Number(els.seek.value)
       const dur = p.audio.duration
       const cur = dur * (value / 1000)
@@ -438,13 +444,13 @@ export class DraculaSkin implements Skin {
       // the live flag, that tells a sounding drag from a quiet one.
       const speed = Math.min(1, Math.abs(value - this.lastSeekValue) / 45)
       this.lastSeekValue = value
-      const audible = scrubbing ? scrubWasPlaying : p.audio.isPlaying
+      const audible = this.scrubbing ? scrubWasPlaying : p.audio.isPlaying
       if (dur > 0 && audible) p.audio.seekWhisper(0.45 + speed * 0.55)
     })
     els.seek.addEventListener('change', () => {
       // A pointer scrub is muted until here; keyboard steps never paused, so
       // they just commit and let the buffer roll on.
-      if (scrubbing) {
+      if (this.scrubbing) {
         commitScrub()
       } else {
         this.seeking = false
@@ -729,6 +735,9 @@ export class DraculaSkin implements Skin {
   }
 
   private updatePlayState(): void {
+    // A scrub pauses the track on purpose; the medallion keeps the icon it had
+    // rather than flashing "play" for the length of the drag.
+    if (this.scrubbing) return
     const playing = this.player?.audio.isPlaying ?? false
     const els = this.els
     if (!els) return
