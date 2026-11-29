@@ -87,25 +87,32 @@ window.skinwalker.setShape(rects: Rectangle[])
 window.skinwalker.clearShapeForDrag()
 window.skinwalker.restoreShape()
 
-// Drag window
-window.skinwalker.startDrag()
-window.skinwalker.drag()
-window.skinwalker.endDrag()
+// Drag the frameless window (src/renderer/skinDrag.ts drives these)
+window.skinwalker.beginWindowDrag()
+window.skinwalker.dragWindow({ mouseX, mouseY })   // delta since last move
+window.skinwalker.endWindowDrag()
 
-// Window controls
+// Window size and silhouette (src/renderer/windowShape.ts)
+window.skinwalker.setWindowSize({ width, height, minWidth?, minHeight? })
+window.skinwalker.setWindowShape(rects, from?)
+
+// Window controls (there is no maximize: the generic title bar was removed)
 window.skinwalker.minimize()
-window.skinwalker.maximize()
 window.skinwalker.close()
 ```
 
 ### File Operations
 ```typescript
-// Read audio file (workaround for file:// fetch restriction)
-const arrayBuffer = await window.skinwalker.readAudioFile(filePath: string)
+// Read an audio file's bytes (Chromium refuses fetch() on file://)
+const bytes = await window.skinwalker.readAudioFile(fileUrl)
 
-// Open file picker
-const filePaths = await window.skinwalker.openFileDialog(options)
+// Open folder: returns the folder's audio files, subfolders included,
+// sorted, as file:// URLs (src/renderer/openFiles.ts replaces the playlist)
+const urls = await window.skinwalker.openAudioFolder()
 ```
+
+Duration probes for Open-folder files load through the `skinwalker-media:` scheme
+(`src/main/index.ts`), which serves only the files from the last Open folder.
 
 ## Security Rules
 
@@ -217,22 +224,15 @@ ipcMain.handle('file:read', async (event, filePath: string) => {
 });
 ```
 
-### File Picker
+### Open Folder
 ```typescript
-// Main process
-ipcMain.handle('file:open-dialog', async (event, options) => {
-  const result = await dialog.showOpenDialog(win, {
-    properties: ['openFile', 'multiSelections'],
-    filters: [
-      { name: 'Audio Files', extensions: ['mp3', 'wav', 'flac', 'ogg'] }
-    ],
-    ...options
-  });
-  
-  return result.filePaths;
-});
+// Main process: folder dialog, then a recursive walk (no symlinks,
+// at most 5,000 files and 20 levels), sorted with Intl.Collator
+ipcMain.handle('dialog:openFolder', async () => {
+  const result = await dialog.showOpenDialog(win, { properties: ['openDirectory'] })
+  // ...collect AUDIO_EXTENSIONS files, return pathToFileURL(p).href for each
+})
 ```
-
 ## Development vs Production
 
 ### Different Loading

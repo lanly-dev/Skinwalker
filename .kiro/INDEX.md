@@ -26,6 +26,8 @@ Timestamps come from `git log` (commit time, Pacific). Re-check with
 | `frankenstein-mini-play.md` | 2026-11-28 (`db7ee48`) | Implemented, in-app check pending | Before its change (`fa286ee`). |
 | `asset-optimization-4.md` | 2026-11-28 (`18c305d`) | Complete | Measured that combining assets saves about 2%, so it was not done. |
 | `review-sync-2026-11-29.md` | 2026-11-29 | Complete | This review pass. |
+| `asset-optimization-5.md` | 2026-11-29 (`95dbca5`) | Complete | Baseline before change (`9d72388`). |
+| `shared-seek-scrub.md` | 2026-11-29 (`5a05025`) | Implemented, in-app check pending | Before its change (`15f5aba`). |
 | `remember-last-skin.md` | 2026-11-23 (`3dedc7f`) | Implemented, runtime check pending | Committed before its code (`bd6293f`). |
 | `skin-required-controls.md` | 2026-11-21 | Implemented | Audit of the 10 required controls per skin. Written before the Skeleton and Frankenstein window tools were built. Frankenstein's minimize closed 2026-11-24. |
 

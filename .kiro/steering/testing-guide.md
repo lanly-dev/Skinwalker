@@ -59,7 +59,7 @@ npm run package
 - [ ] Drag character silhouette → window moves
 - [ ] Drag transparent area → no movement
 - [ ] Minimize button → window minimizes
-- [ ] Maximize button → window maximizes/restores
+- [ ] Each skin's own minimize and close buttons work (there is no maximize)
 - [ ] Close button → app closes cleanly
 - [ ] Window shape matches character outline
 
@@ -161,7 +161,7 @@ All items from AGENTS.md must pass:
 - [ ] Load a track, play it — audio never interrupts
 - [ ] Every visible control in every skin works
 - [ ] Visualizer driven by real audio signal
-- [ ] Frameless window drags/minimizes/maximizes/closes
+- [ ] Frameless window drags, minimizes and closes
 - [ ] Open folder replaces the playlist with that folder's tracks
 - [ ] `npm run build` produces working binary
 - [ ] App runs from clean install with no dependencies
