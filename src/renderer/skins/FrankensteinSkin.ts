@@ -279,8 +279,8 @@ export class FrankensteinSkin implements Skin {
    *  playing, so a pause freezes the last frame instead of resetting it. */
   private eqLevels = new Uint8Array(EQ_COLS).fill(1)
 
-  /** Seek: painted while dragging, committed on release — restarting the
-   *  buffer on every pointer move stutters, as the other skins found. */
+  /** Seek: painted and committed on every drag move, like the original range
+   *  input, so AudioEngine.seek() restarts the buffer and the crackle returns. */
   private seeking = false
   private pendingSeek = 0
   private route: SVGPathElement | null = null
@@ -663,21 +663,21 @@ export class FrankensteinSkin implements Skin {
       }
       els.seek.focus({ preventScroll: true })
       this.seekFromPointer(e)
+      p.seek(this.pendingSeek)
     })
     hit.addEventListener('pointermove', (e) => {
-      if (this.seeking) this.seekFromPointer(e)
+      if (!this.seeking) return
+      this.seekFromPointer(e)
+      p.seek(this.pendingSeek)
     })
     const end = (): void => {
-      if (!this.seeking) return
       this.seeking = false
-      p.seek(this.pendingSeek)
     }
     hit.addEventListener('pointerup', end)
     hit.addEventListener('pointercancel', end)
 
     // Keyboard / assistive path: the range input is invisible but focusable.
     els.seek.addEventListener('input', () => {
-      this.seeking = true
       const value = Number(els.seek.value)
       this.pendingSeek = value / 1000
       this.paintSeek(value)
@@ -685,10 +685,7 @@ export class FrankensteinSkin implements Skin {
       const cur = dur * (value / 1000)
       els.elapsed.textContent = fmt(cur)
       els.remaining.textContent = `-${fmt(Math.max(0, dur - cur))}`
-    })
-    els.seek.addEventListener('change', () => {
-      this.seeking = false
-      p.seek(Number(els.seek.value) / 1000)
+      p.seek(this.pendingSeek)
     })
   }
 

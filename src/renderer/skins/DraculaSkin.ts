@@ -24,6 +24,7 @@
  */
 import draculaFrameUrl from '../assets/dracula-frame.webp'
 import draculaBatUrl from '../assets/dracula-bat.webp'
+import draculaCapeGlowUrl from '../assets/dracula-cape-glow.png'
 import draculaToolsUrl from '../assets/dracula-tools.webp'
 import draculaHandLeftUrl from '../assets/dracula-hand-glow-left.webp'
 import draculaHandRightUrl from '../assets/dracula-hand-glow-right.webp'
@@ -205,6 +206,7 @@ export class DraculaSkin implements Skin {
     this.container.className = 'skin dracula-skin'
     this.container.style.setProperty('--dr-frame-url', `url("${draculaFrameUrl}")`)
     this.container.style.setProperty('--dr-bat-url', `url("${draculaBatUrl}")`)
+    this.container.style.setProperty('--dr-cape-glow-url', `url("${draculaCapeGlowUrl}")`)
     this.container.style.setProperty('--dr-tools-url', `url("${draculaToolsUrl}")`)
     this.container.style.setProperty('--dr-hand-left-url', `url("${draculaHandLeftUrl}")`)
     this.container.style.setProperty('--dr-hand-right-url', `url("${draculaHandRightUrl}")`)
@@ -321,12 +323,19 @@ export class DraculaSkin implements Skin {
         <div class="dr-mini">
           <span class="dr-mini-eye dr-mini-eye-left" aria-hidden="true"></span>
           <span class="dr-mini-eye dr-mini-eye-right" aria-hidden="true"></span>
-          <button class="dr-mini-close" aria-label="Close player" title="Close player"></button>
+          <button class="dr-mini-close" aria-label="Close player" title="Close player">
+            <span class="dr-mini-light" aria-hidden="true">
+              <span class="dr-mini-bone"></span>
+              <span class="dr-mini-bone"></span>
+            </span>
+          </button>
           <button class="dr-mini-play" aria-label="Play" aria-pressed="false" title="Play / Pause">
             <span class="dr-pause-glyph" aria-hidden="true"></span>
-            <span class="dr-mini-play-light" aria-hidden="true"><span class="dr-mini-play-tri"></span></span>
+            <span class="dr-mini-light" aria-hidden="true"><span class="dr-mini-play-tri"></span></span>
           </button>
-          <button class="dr-mini-restore" aria-label="Back to the full player" title="Back to the full player"></button>
+          <button class="dr-mini-restore" aria-label="Back to the full player" title="Back to the full player">
+            <span class="dr-mini-cape-glow" aria-hidden="true"></span>
+          </button>
         </div>
 
       </div>

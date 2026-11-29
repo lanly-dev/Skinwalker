@@ -881,39 +881,27 @@ input[type="range"]::-moz-range-thumb {
   cursor: pointer;
   transition: box-shadow 0.2s;
 }
-/* No hover ring: the option lights up under the pointer instead. The glow is
-   additive, so the painted glyph stays readable while the whole hotspot
-   warms — and it doubles as the keyboard focus indicator. */
-.dracula-skin .dr-mini button::after {
-  content: '';
+/* Keyboard focus lights the same painted icon as hover; the round hotspot's
+   default ring would draw a large ellipse around the art instead. */
+.dracula-skin .dr-mini button:focus-visible { outline: none; }
+/* Hovering a hotspot lights the painted icon it sits on — the bones, the play
+   triangle, the cape — never a round bloom. Each light is additive, so the
+   artwork stays readable underneath, and its wrapper carries a sharp rim plus
+   a soft halo, so the shape reads as an outline rather than a blob. */
+.dracula-skin .dr-mini-light {
   position: absolute;
-  inset: -6%;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at 50% 50%,
-    rgba(255, 233, 181, 0.62) 0%,
-    rgba(255, 178, 82, 0.4) 46%,
-    rgba(255, 120, 46, 0.18) 70%,
-    rgba(255, 120, 46, 0) 100%);
-  mix-blend-mode: plus-lighter;
+  inset: 0;
   opacity: 0;
-  transition: opacity 0.16s;
+  mix-blend-mode: plus-lighter;
+  filter:
+    drop-shadow(0 0 0.1cqw rgba(255, 242, 204, 1))
+    drop-shadow(0 0 0.45cqw rgba(255, 178, 80, 0.85))
+    drop-shadow(0 0 1.1cqw rgba(255, 110, 38, 0.45));
   pointer-events: none;
+  transition: opacity 0.16s;
 }
-.dracula-skin .dr-mini button:hover::after,
-.dracula-skin .dr-mini button:focus-visible::after { opacity: 1; }
-/* The restore hotspot sits on a painted crest, not a disc: narrow the light to
-   the crest and give it the same shield silhouette (round shoulders, tapered
-   point) so the glow reads as the button lit, not a blob behind it. */
-.dracula-skin .dr-mini button.dr-mini-restore::after {
-  inset: 2% 17% 3%;
-  border-radius: 46% 46% 50% 50% / 32% 32% 64% 64%;
-}
-/* The close hotspot sits on a pointed arch: keep the light under the arch's
-   shoulders instead of blooming over the wings below it. */
-.dracula-skin .dr-mini button.dr-mini-close::after {
-  inset: 6% 10% 16%;
-  border-radius: 48% 48% 26% 26% / 42% 42% 16% 16%;
-}
+.dracula-skin .dr-mini button:not(.playing):hover > .dr-mini-light,
+.dracula-skin .dr-mini button:not(.playing):focus-visible > .dr-mini-light { opacity: 1; }
 .dracula-skin .dr-mini-close   { left: 44%; top: 17%;   width: 12%; height: 12%; }
 .dracula-skin .dr-mini-play    { left: 44%; top: 48.5%; width: 12%; height: 12%; }
 .dracula-skin .dr-mini-restore { left: 43%; top: 66%;   width: 14%; height: 13%; }
@@ -943,24 +931,9 @@ input[type="range"]::-moz-range-thumb {
   50%      { opacity: 0.85; }
 }
 .dracula-skin .dr-mini-play .dr-pause-glyph { left: 0; top: 0; width: 100%; height: 100%; }
-/* Play hotspot hover: the light takes the icon's shape instead of blooming as
-   a disc. The baked triangle sits at 36.7% / 31.7% of this 12% hotspot and is
-   33.3% x 38.6% of it (measured from dracula-bat.webp), so an additive wedge
-   clipped to that silhouette lights the painted glyph itself. The wrapper
-   carries the drop-shadow because clip-path would cut its own glow off. While
-   a track plays the icon is the pause bars, so the light hands over to those. */
-.dracula-skin .dr-mini-play::after { display: none; }
-.dracula-skin .dr-mini-play-light {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  mix-blend-mode: plus-lighter;
-  filter:
-    drop-shadow(0 0 0.3cqw rgba(255, 214, 144, 0.9))
-    drop-shadow(0 0 0.9cqw rgba(255, 132, 40, 0.75));
-  pointer-events: none;
-  transition: opacity 0.16s;
-}
+/* Icon-shaped hover lights, each measured from dracula-bat.webp in % of the
+   hotspot it sits in. The play hotspot swaps icon with playback, so its wedge
+   is gated on :not(.playing) above and the pause bars warm instead below. */
 .dracula-skin .dr-mini-play-tri {
   position: absolute;
   left: 36.7%; top: 31.7%;
@@ -972,10 +945,53 @@ input[type="range"]::-moz-range-thumb {
   clip-path: polygon(0 0, 100% 50%, 0 100%);
   filter: blur(0.04cqw);
 }
-.dracula-skin .dr-mini-play:hover .dr-mini-play-light,
-.dracula-skin .dr-mini-play:focus-visible .dr-mini-play-light { opacity: 1; }
-/* Playing shows the bars, so the wedge stays dark and the bars warm instead. */
-.dracula-skin .dr-mini-play.playing .dr-mini-play-light { opacity: 0; }
+/* Two rounded shafts crossing at the close hotspot's centre (49.4% / 55%);
+   together they cover the 63% x 60% span of the painted bones. The fill is
+   opaque black: under plus-lighter it adds no light, so only the wrapper's
+   drop-shadow shows — a gold outline tracing the bones without washing them. */
+.dracula-skin .dr-mini-bone {
+  position: absolute;
+  left: 44.4%; top: 15.5%;
+  width: 10%; height: 79%;
+  border-radius: 46%;
+  background: #000;
+  transform-origin: 50% 50%;
+}
+.dracula-skin .dr-mini-bone:nth-child(1) { transform: rotate(45deg); }
+.dracula-skin .dr-mini-bone:nth-child(2) { transform: rotate(-45deg); }
+/* The cape crest on the restore hotspot. Rather than draw its geometry, the
+   hover light is masked by the crest's own outline (dracula-cape-glow.png,
+   whose alpha traces the fleur, outer frame, collar, gem and rod). The mask
+   image is 139 x 189, covering x 44.3-55.5%, y 62.4-77.6% of the plate; the
+   box below maps that rect into the 14% x 13% hotspot at the image's own
+   aspect, so the outline sits on the painted linework without stretching.
+   A warm drop-shadow carries the halo. */
+.dracula-skin .dr-mini-cape-glow {
+  position: absolute;
+  left: 9.6%;
+  top: -27.4%;
+  width: 79.6%;
+  height: 116.6%;
+  background: linear-gradient(180deg,
+    rgba(255, 236, 196, 0.78) 0%,
+    rgba(255, 196, 116, 0.7) 45%,
+    rgba(255, 138, 58, 0.62) 100%);
+  -webkit-mask-image: var(--dr-cape-glow-url);
+  -webkit-mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-image: var(--dr-cape-glow-url);
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  opacity: 0;
+  mix-blend-mode: plus-lighter;
+  filter:
+    drop-shadow(0 0 0.08cqw rgba(255, 244, 210, 0.9))
+    drop-shadow(0 0 0.45cqw rgba(255, 176, 84, 0.7));
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+.dracula-skin .dr-mini-restore:hover .dr-mini-cape-glow,
+.dracula-skin .dr-mini-restore:focus-visible .dr-mini-cape-glow { opacity: 1; }
 .dracula-skin .dr-mini-play.playing:hover .dr-pause-glyph::before,
 .dracula-skin .dr-mini-play.playing:hover .dr-pause-glyph::after,
 .dracula-skin .dr-mini-play.playing:focus-visible .dr-pause-glyph::before,
