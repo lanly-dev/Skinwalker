@@ -970,11 +970,13 @@ input[type="range"]::-moz-range-thumb {
   overflow: hidden;
   container-type: inline-size;
 }
+/* A 5px dark contour keeps the art's edge defined. Wider shadows bloom past
+   the shape mask's 8px aura and get clipped into a heavy dark rim. */
 .frankenstein-skin .fr-plate {
   position: absolute;
   inset: 0;
   background: var(--fr-frame-url) center / 100% 100% no-repeat;
-  filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.55));
+  filter: drop-shadow(0 0 5px rgba(0, 0, 0, 1));
   pointer-events: none;
 }
 
@@ -1580,7 +1582,8 @@ input[type="range"]::-moz-range-thumb {
   inset: 0;
   display: block;
   background: var(--fr-mini-url) center / 100% 100% no-repeat;
-  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.5));
+  /* Thin contour only: wider shadows are clipped by the hand's shape mask. */
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.9));
 }
 /* The big brass gear is a live layer. Its plate crop (300×288 at 245,870 on
    the 1305×1600 art) turns counter-clockwise over a bed of its own: a
