@@ -19,6 +19,28 @@ const WHISPER = {
   edge: 0.4,
 } as const
 
+/** Tuning for the skeleton's seek crackle: short slices of the shipped bone
+ *  crunch (skeleton-seek-crack.mp3), played at 3x speed so a scrub snaps.
+ *  Every number that shapes the sound lives here. */
+const SEEK_CRACK = {
+  /** The Pixabay recording runs three times faster under the thumb. */
+  rate: 3,
+  /** Minimum gap between cracks: a seek fires ~60 input events a second. */
+  spacing: 0.12,
+  /** Output length of one slice, plus its randomness. */
+  slice: 0.18,
+  sliceJitter: 0.16,
+  /** Output gain at full drag speed, before the player's volume. */
+  gain: 0.8,
+  /** Fade in and out, so a slice never clicks. */
+  attack: 0.008,
+  release: 0.07,
+  /** Slices land up to this far either side of centre. */
+  pan: 0.3,
+  /** Keep slices clear of the sample's first and last moments. */
+  edge: 0.3,
+} as const
+
 /**
  * AudioEngine — wraps Web Audio API.
  * Single AudioContext shared across the app lifetime.
@@ -42,10 +64,18 @@ export class AudioEngine {
   private _hasPlayed = false
   /** The seek whisper sample, decoded once on load. */
   private seekSample: AudioBuffer | null = null
+  /** Mirrored copy for backward drags, built on first use. */
+  private seekSampleReversed: AudioBuffer | null = null
   /** In-flight (or finished) sample load, so repeated mounts decode once. */
   private seekSampleLoad: Promise<void> | null = null
   /** Context time of the last whisper, so a drag does not stack them. */
   private lastWhisperAt = -1
+  /** Context time of the last bone crack, so a drag does not stack them. */
+  private lastCrackAt = -1
+  /** The shipped bone-crunch sample for the skeleton, decoded once. */
+  private crackSample: AudioBuffer | null = null
+  /** In-flight (or finished) crack sample load, so mounts decode once. */
+  private crackSampleLoad: Promise<void> | null = null
 
   onEnded: (() => void) | null = null
 
@@ -170,14 +200,46 @@ export class AudioEngine {
     })
   }
 
+  /** Decode the shipped bone-crunch sample once. Safe on every mount; a
+   *  failed load leaves the skeleton's seek silent. */
+  loadSeekCrack(url: string): void {
+    this.crackSampleLoad ??= (async () => {
+      this.crackSample = await this.ctx.decodeAudioData(await this.readBytes(url))
+    })().catch((err) => {
+      console.warn('Seek crack sample failed to load:', err)
+    })
+  }
+
+  /** The mirrored sample, built on the first backward drag so a forward-only
+   *  session never pays for it. */
+  private reversedSeekSample(): AudioBuffer | null {
+    const forward = this.seekSample
+    if (!forward) return null
+    if (!this.seekSampleReversed) {
+      const reversed = this.ctx.createBuffer(
+        forward.numberOfChannels,
+        forward.length,
+        forward.sampleRate,
+      )
+      for (let ch = 0; ch < forward.numberOfChannels; ch++) {
+        const from = forward.getChannelData(ch)
+        const to = reversed.getChannelData(ch)
+        for (let i = 0; i < from.length; i++) to[i] = from[from.length - 1 - i]
+      }
+      this.seekSampleReversed = reversed
+    }
+    return this.seekSampleReversed
+  }
+
   /** The blood line's ghost: a whisper sliced straight out of the shipped
    *  clip (Pixabay Content License, see dracula-seek-whisper.webm). Each seek
    *  step plays a random slice of it at its own speed, panned and faded, so a
-   *  slow crawl murmurs and a fast scrub rises into a hiss. `intensity` (0..1)
-   *  is drag speed, and the player's volume still applies. */
-  seekWhisper(intensity = 0.6): void {
+   *  slow crawl murmurs and a fast scrub rises into a hiss. A backward drag
+   *  uses the mirrored sample, so the sound follows the thumb. `intensity`
+   *  (0..1) is drag speed, and the player's volume still applies. */
+  seekWhisper(intensity = 0.6, reversed = false): void {
     const ctx = this.ctx
-    const sample = this.seekSample
+    const sample = reversed ? this.reversedSeekSample() : this.seekSample
     if (!sample || ctx.state !== 'running') return
     const now = ctx.currentTime
     if (now - this.lastWhisperAt < WHISPER.spacing) return
@@ -211,6 +273,55 @@ export class AudioEngine {
 
     // The third argument already stops the source at the end of the slice.
     src.start(now, offset, slice)
+    src.onended = () => {
+      pan.disconnect()
+      env.disconnect()
+    }
+  }
+
+  /** The skeleton's blood line: a little bone break under each seek step.
+   *  Short slices of the shipped bone crunch play at 3x speed, panned and
+   *  faded, so a slow drag pops and a fast scrub breaks into a run. `intensity`
+   *  (0..1) is drag speed, and the player's volume still applies. */
+  seekCrack(intensity = 0.6): void {
+    const ctx = this.ctx
+    const sample = this.crackSample
+    if (!sample || ctx.state !== 'running') return
+    const now = ctx.currentTime
+    if (now - this.lastCrackAt < SEEK_CRACK.spacing) return
+    this.lastCrackAt = now
+
+    const level = Math.max(0.1, Math.min(1, intensity)) * this.volume
+    if (level < 0.002) return
+
+    // Output length, and the matching run of source audio at 3x.
+    const output = SEEK_CRACK.slice + Math.random() * SEEK_CRACK.sliceJitter
+    const source = output * SEEK_CRACK.rate
+    const room = Math.max(0, sample.duration - source - SEEK_CRACK.edge * 2)
+    const offset = SEEK_CRACK.edge + Math.random() * room
+
+    const src = ctx.createBufferSource()
+    src.buffer = sample
+    src.playbackRate.value = SEEK_CRACK.rate
+
+    // The slice is cut from a longer bed, so fade both ends: no clicks even
+    // when the random offset lands mid-crunch.
+    const env = ctx.createGain()
+    const peak = SEEK_CRACK.gain * level
+    env.gain.setValueAtTime(0.0001, now)
+    env.gain.exponentialRampToValueAtTime(peak, now + SEEK_CRACK.attack)
+    env.gain.setValueAtTime(peak, now + Math.max(SEEK_CRACK.attack, output - SEEK_CRACK.release))
+    env.gain.exponentialRampToValueAtTime(0.0001, now + output)
+
+    const pan = ctx.createStereoPanner()
+    pan.pan.value = (Math.random() * 2 - 1) * SEEK_CRACK.pan
+
+    src.connect(env)
+    env.connect(pan)
+    pan.connect(ctx.destination)
+
+    // `source` is buffer seconds; at 3x it reaches the ear in `output`.
+    src.start(now, offset, source)
     src.onended = () => {
       pan.disconnect()
       env.disconnect()

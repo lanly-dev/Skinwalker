@@ -13,7 +13,7 @@
  *   Teeth line in the jaw ────── live visualizer: 24 bars in the open mouth
  *   Eye sockets ─────────────── readout: the sockets bloom with the same energy
  *   Bone board overhead ─────── playlist, scrolling inside the bone frame
- *   Blood line ──────────────── seek: live fill, elapsed / remaining
+ *   Blood line ──────────────── seek: live fill, elapsed / remaining, bone crackle
  *   Left bone arm ───────────── volume (horizontal) and the speaker = mute
  *   Bone plaques ────────────── prev / next
  *   Title block ─────────────── live title + artist over the painted one
@@ -38,6 +38,11 @@ import toolFolderIcon from '../assets/skeleton-tool-folder.webp'
 import toolMinimizeIcon from '../assets/skeleton-tool-minimize.webp'
 import toolCloseIcon from '../assets/skeleton-tool-close.webp'
 import rowSkullIcon from '../assets/skeleton-row-skull.webp'
+/** "Bones_crunch_human_bone_4" by Bonniefan2004 (Freesound), via
+ *  freesound_community on Pixabay; Pixabay Content License. The seek
+ *  crackle slices it at 3x speed; the source is skeleton-seek-crack.mp3:
+ *  https://pixabay.com/sound-effects/horror-bones-crunch-human-bone-4-60367/ */
+import seekCrackUrl from '../assets/skeleton-seek-crack.mp3'
 import { applySkinShape } from '../windowShape'
 import { openFolder } from '../openFiles'
 import { formatTime as fmt, durationLabel, probeDurations } from '../trackDurations'
@@ -112,6 +117,8 @@ export class SkeletonSkin implements Skin {
   private lastBeatAt = 0
 
   private seeking = false
+  /** True while a pointer drag holds the track paused for the scrub. */
+  private scrubbing = false
   private activeIndex = -1
   private mini = false
   private muted = false
@@ -136,6 +143,8 @@ export class SkeletonSkin implements Skin {
     this.container.innerHTML = this.template()
     app.innerHTML = ''
     app.appendChild(this.container)
+    // Seek sound: the shipped bone crunch, sliced at 3x while scrubbing.
+    player.audio.loadSeekCrack(seekCrackUrl)
 
     this.freqData = new Uint8Array(
       player.audio.analyser.frequencyBinCount,
@@ -338,19 +347,77 @@ export class SkeletonSkin implements Skin {
       this.updatePlayState()
     })
 
-    // Seek: paint while dragging, commit on release — restarting the buffer on
-    // every input event stutters, exactly as in the web build.
-    els.seek.addEventListener('input', () => {
-      this.seeking = true
-      const dur = p.audio.duration
-      const cur = dur * (Number(els.seek.value) / 1000)
-      this.paintSeekUi(els.seek.value, cur, dur)
-    })
-    els.seek.addEventListener('change', () => {
-      p.seek(Number(els.seek.value) / 1000)
+    // Seek: paint while dragging, commit on release (restarting the buffer on
+    // every input event would stutter, as in the web build). A pointer scrub
+    // silences the track — only the little bone breaks and the spot being
+    // dragged to should sound — and playback resumes where the thumb is let
+    // go.
+    let scrubMoved = false
+    let scrubWasPlaying = false
+    let lastSeekValue = Number(els.seek.value)
+
+    const endScrub = (): void => {
+      this.scrubbing = false
       this.seeking = false
+      if (!scrubWasPlaying) return
+      scrubWasPlaying = false
+      p.audio.play()
+    }
+    const commitScrub = (): void => {
+      p.seek(Number(els.seek.value) / 1000)
+      endScrub()
+    }
+
+    els.seek.addEventListener('pointerdown', () => {
+      this.scrubbing = true
+      scrubMoved = false
+      scrubWasPlaying = p.audio.isPlaying
+      // Measure the first movement from where the thumb was, so a click-jump
+      // does not read as a full-speed drag from zero.
+      lastSeekValue = Number(els.seek.value)
+      if (scrubWasPlaying) p.audio.pause()
+    })
+    els.seek.addEventListener('pointerup', () => {
+      if (!this.scrubbing) return
+      if (!scrubMoved) {
+        // A press that changed nothing fires no `change`; bring the sound back.
+        endScrub()
+        return
+      }
+      // `change` normally lands in the same gesture; if it does not, commit.
+      window.setTimeout(() => { if (this.scrubbing) commitScrub() }, 0)
+    })
+    els.seek.addEventListener('pointercancel', () => {
+      if (this.scrubbing) commitScrub()
     })
 
+    els.seek.addEventListener('input', () => {
+      this.seeking = true
+      if (this.scrubbing) scrubMoved = true
+      const value = Number(els.seek.value)
+      const delta = value - lastSeekValue
+      const speed = Math.min(1, Math.abs(delta) / 40)
+      lastSeekValue = value
+      const dur = p.audio.duration
+      const cur = dur * (value / 1000)
+      this.paintSeekUi(els.seek.value, cur, dur)
+      // The bone only breaks over a track that was actually playing: a paused
+      // player or the empty startup state stays silent. A pointer scrub paused
+      // the track at pointerdown, so `scrubWasPlaying`, not the live flag,
+      // tells a sounding drag from a quiet one.
+      const audible = this.scrubbing ? scrubWasPlaying : p.audio.isPlaying
+      if (audible && dur > 0) p.audio.seekCrack(0.5 + speed * 0.5)
+    })
+    els.seek.addEventListener('change', () => {
+      // A pointer scrub is muted until here; keyboard steps never paused, so
+      // they just commit and let the buffer roll on.
+      if (this.scrubbing) {
+        commitScrub()
+      } else {
+        this.seeking = false
+        p.seek(Number(els.seek.value) / 1000)
+      }
+    })
     // Volume: the left bone arm's horizontal bar, and the painted speaker
     // beside it, which mutes without losing the level it was muted from.
     const syncMute = (): void => {

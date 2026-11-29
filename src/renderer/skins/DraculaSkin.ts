@@ -412,6 +412,9 @@ export class DraculaSkin implements Skin {
       this.scrubbing = true
       scrubMoved = false
       scrubWasPlaying = p.audio.isPlaying
+      // Measure the first movement from where the thumb was, so a click-jump
+      // does not read as a full-speed drag from zero.
+      lastSeekValue = Number(els.seek.value)
       if (scrubWasPlaying) p.audio.pause()
     })
     els.seek.addEventListener('pointerup', () => {
@@ -436,10 +439,12 @@ export class DraculaSkin implements Skin {
       // scrub paused the track at pointerdown, so it is `scrubWasPlaying`, not
       // the live flag, that tells a sounding drag from a quiet one.
       const value = Number(els.seek.value)
-      const speed = Math.min(1, Math.abs(value - lastSeekValue) / 45)
+      const delta = value - lastSeekValue
+      const speed = Math.min(1, Math.abs(delta) / 45)
       lastSeekValue = value
       const audible = this.scrubbing ? scrubWasPlaying : p.audio.isPlaying
-      if (audible) p.audio.seekWhisper(0.45 + speed * 0.55)
+      // Backward drags play the whisper mirrored, forward drags as recorded.
+      if (audible) p.audio.seekWhisper(0.45 + speed * 0.55, delta < 0)
     })
     els.seek.addEventListener('change', () => {
       // A pointer scrub is muted until here; keyboard steps never paused, so
