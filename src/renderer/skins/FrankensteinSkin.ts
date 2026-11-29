@@ -65,7 +65,7 @@ import type { Player } from '../player/Player'
 const STAGE_SIZE = { width: 480, height: 660, minWidth: 380, minHeight: 520 }
 /** Mini becomes the stitched green fist (frankenstein-mini.webp), so its
  *  window takes that art's 1305×1600 shape instead of the stage's. */
-const MINI_SIZE = { width: 300, height: 368, minWidth: 240, minHeight: 294 }
+const MINI_SIZE = { width: 240, height: 294, minWidth: 192, minHeight: 235 }
 
 /** Chest-row drift: px a second of visible glide, and the share of each leg the
  *  `fr-slide` keyframes spend moving (they hold 10% at each end). Slower than

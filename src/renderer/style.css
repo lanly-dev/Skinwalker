@@ -1629,7 +1629,7 @@ input[type="range"]::-moz-range-thumb {
 .frankenstein-skin .fr-pin-skin   { left: 74%; top: 82.91%; }
 
 /* ── Mini hand player — the window becomes the stitched green fist ───────
-   The plate is frankenstein-mini.webp (1305×1600, the same 300×368 window):
+   The plate is frankenstein-mini.webp (1305×1600, the same 240×294 window):
    the black X on the aorta closes, the compass needle on the left ventricle
    restores the full player, and the big play dial plays / pauses. Every
    hotspot is a percentage of that art, so it lands on its painted plate at
@@ -2488,7 +2488,7 @@ input[type="range"]::-moz-range-thumb {
 .skeleton-skin .sk-tool:focus-visible .sk-tip { display: block; }
 
 /* Mini version = the web build's 620×622 face card. The window shrinks to
-   340×351: a 20px transparent margin above the 320×321 face and 10px below
+   272×281: a 16px transparent margin above the 256×257 face and 8px below
    it. The card itself stays transparent. */
 .skeleton-skin .sk-mini { display: none; }
 .skeleton-skin.mini-mode .sk-body { background: none; }
@@ -2505,9 +2505,11 @@ input[type="range"]::-moz-range-thumb {
 }
 .skeleton-skin .sk-mini-face {
   position: absolute;
-  left: 10px;
-  top: 20px;
-  width: 320px;
+  /* The old 340×351 card's 10px / 20px / 320px margins, in cqw so the face
+     follows the window's 20% smaller size instead of overhanging it. */
+  left: 2.9412cqw;
+  top: 5.8824cqw;
+  width: 94.1176cqw;
   aspect-ratio: 620 / 622;
 }
 .skeleton-skin .sk-mini-art {
@@ -2520,8 +2522,8 @@ input[type="range"]::-moz-range-thumb {
   filter: drop-shadow(0 0 4px #00dfff88);
   /* The source crop touches its top and bottom edges; feather those edges
      into the transparent margin instead of showing a hard cut. */
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16px, #000 calc(100% - 10px), transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 16px, #000 calc(100% - 10px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 4.98%, #000 calc(100% - 3.11%), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 4.98%, #000 calc(100% - 3.11%), transparent 100%);
 }
 .skeleton-skin .sk-mini-eq {
   position: absolute;

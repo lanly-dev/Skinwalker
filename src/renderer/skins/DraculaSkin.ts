@@ -145,7 +145,7 @@ const EDGE_LEAD = 6
 
 /** The 2:3 stage, and the square bat the window shrinks to. */
 const STAGE_SIZE = { width: 480, height: 720, minWidth: 380, minHeight: 560 }
-const MINI_SIZE = { width: 380, height: 380, minWidth: 320, minHeight: 320 }
+const MINI_SIZE = { width: 304, height: 304, minWidth: 256, minHeight: 256 }
 
 interface DraculaEls {
   title: HTMLElement
@@ -185,6 +185,8 @@ export class DraculaSkin implements Skin {
   private lastFrame = 0
 
   private seeking = false
+  /** Last seek value, so the scrub's whisper follows the drag's speed */
+  private lastSeekValue = 0
   /** Kick envelope: fast attack, quick decay, so the curtain thumps. */
   private pulse = 0
   private activeIndex = -1
@@ -380,19 +382,74 @@ export class DraculaSkin implements Skin {
     els.miniPlay.addEventListener('click', toggle)
 
     // Seek: paint while dragging, commit on release (restarting the buffer on
-    // every input event would stutter, as in the web version)
+    // every input event would stutter, as in the web version). The scrub also
+    // silences the track — the whisper and the spot you are dragging to are
+    // all that should sound — and playback resumes where you let go.
+    let scrubbing = false
+    let scrubMoved = false
+    let scrubWasPlaying = false
+
+    const endScrub = (): void => {
+      scrubbing = false
+      this.seeking = false
+      if (!scrubWasPlaying) return
+      scrubWasPlaying = false
+      p.audio.play()
+      this.updatePlayState()
+    }
+    const commitScrub = (): void => {
+      p.seek(Number(els.seek.value) / 1000)
+      endScrub()
+    }
+
+    els.seek.addEventListener('pointerdown', () => {
+      scrubbing = true
+      scrubMoved = false
+      scrubWasPlaying = p.audio.isPlaying
+      if (scrubWasPlaying) p.audio.pause()
+    })
+    els.seek.addEventListener('pointerup', () => {
+      if (!scrubbing) return
+      if (!scrubMoved) {
+        // A press that changed nothing fires no `change`; bring the sound back.
+        endScrub()
+        return
+      }
+      // `change` normally lands in the same gesture; if it does not, commit.
+      window.setTimeout(() => { if (scrubbing) commitScrub() }, 0)
+    })
+    els.seek.addEventListener('pointercancel', () => {
+      if (scrubbing) commitScrub()
+    })
+
     els.seek.addEventListener('input', () => {
       this.seeking = true
+      if (scrubbing) scrubMoved = true
+      const value = Number(els.seek.value)
       const dur = p.audio.duration
-      const cur = dur * (Number(els.seek.value) / 1000)
-      els.seek.style.setProperty('--progress', `${Number(els.seek.value) / 10}%`)
-      els.blood.style.setProperty('--progress', `${Number(els.seek.value) / 10}%`)
+      const cur = dur * (value / 1000)
+      els.seek.style.setProperty('--progress', `${value / 10}%`)
+      els.blood.style.setProperty('--progress', `${value / 10}%`)
       els.elapsed.textContent = fmt(cur)
       els.remaining.textContent = `-${fmt(Math.max(0, dur - cur))}`
+      // The blood line whispers only over a track that was actually playing:
+      // a paused player or the empty startup state stays silent. A pointer
+      // scrub paused the track at pointerdown, so it is `scrubWasPlaying`, not
+      // the live flag, that tells a sounding drag from a quiet one.
+      const speed = Math.min(1, Math.abs(value - this.lastSeekValue) / 45)
+      this.lastSeekValue = value
+      const audible = scrubbing ? scrubWasPlaying : p.audio.isPlaying
+      if (dur > 0 && audible) p.audio.seekWhisper(0.45 + speed * 0.55)
     })
     els.seek.addEventListener('change', () => {
-      p.seek(Number(els.seek.value) / 1000)
-      this.seeking = false
+      // A pointer scrub is muted until here; keyboard steps never paused, so
+      // they just commit and let the buffer roll on.
+      if (scrubbing) {
+        commitScrub()
+      } else {
+        this.seeking = false
+        p.seek(Number(els.seek.value) / 1000)
+      }
     })
 
     // Volume → the jeweled minus / plus at the ends of the blood line

@@ -119,7 +119,7 @@ ipcMain.on('window:drag-end', () => {
 })
 
 /** Skins own the window shape. A skin may also hand its own minimum size:
- *  the mini bat is 380x380, below the portrait skin's 380x560 floor. */
+ *  the mini bat is 304×304, below the portrait skin's 380x560 floor. */
 ipcMain.on('window:set-size', (_e, size: {
   width: number
   height: number
@@ -146,7 +146,7 @@ ipcMain.on('window:set-size', (_e, size: {
  *  window's size here. Filtering out-of-range rects instead is what cut
  *  horizontal bands out of the mini bat: entering mini mode resizes and
  *  reshapes together, so the wide wing rows were sampled at the stage size
- *  and thrown away once the window was 380×380, leaving only the narrow crown
+ *  and thrown away once the window was the mini bat's size, leaving only the narrow crown
  *  and tail. */
 ipcMain.on('window:set-shape', (
   _e,

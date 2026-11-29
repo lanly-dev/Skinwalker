@@ -25,7 +25,7 @@
  *                               the bone X, mouth EQ, eye blooms
  *
  * The mini card is the web build's mini player: the window shrinks to a
- * 340×351 card around the 620×622 face, with transparent margins so the
+ * 272×281 card around the 620×622 face, with transparent margins so the
  * art is not cut by the window, and the shape is lifted so the card is a
  * plain rectangle while it is up.
  */
@@ -59,7 +59,7 @@ const PLATE_FRAME = {
   width: 1177 / 1534,
   height: 975 / 1025,
 }
-const MINI_SIZE = { width: 340, height: 351, minWidth: 340, minHeight: 351 }
+const MINI_SIZE = { width: 272, height: 281, minWidth: 272, minHeight: 281 }
 
 /** Spectrum resolution — the web build's teeth line draws 24 bars */
 const BAR_COUNT = 15
