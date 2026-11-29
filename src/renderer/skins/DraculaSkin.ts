@@ -324,6 +324,7 @@ export class DraculaSkin implements Skin {
           <button class="dr-mini-close" aria-label="Close player" title="Close player"></button>
           <button class="dr-mini-play" aria-label="Play" aria-pressed="false" title="Play / Pause">
             <span class="dr-pause-glyph" aria-hidden="true"></span>
+            <span class="dr-mini-play-light" aria-hidden="true"><span class="dr-mini-play-tri"></span></span>
           </button>
           <button class="dr-mini-restore" aria-label="Back to the full player" title="Back to the full player"></button>
         </div>

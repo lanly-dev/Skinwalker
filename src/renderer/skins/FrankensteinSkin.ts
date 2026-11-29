@@ -102,9 +102,6 @@ const EQ_CELL_W = 50
 const EQ_CELL_H = 29
 const EQ_BLOCK_W = 38
 const EQ_BLOCK_H = 22
-/** What the blocks show while paused, column by column. */
-const EQ_IDLE = [4, 3, 5, 3, 5, 3, 5, 3, 4]
-
 /** Stitched scar, in the plate's own 1280×1760 coordinates. */
 const SCAR_PATH = 'M358 1174 C540 1134 751 1139 924 1090'
 
@@ -278,6 +275,9 @@ export class FrankensteinSkin implements Skin {
   private needleDir = 1
 
   private freqData: Uint8Array<ArrayBuffer> | null = null
+  /** Lit rows per column. Seeded with the bottom row, written only while
+   *  playing, so a pause freezes the last frame instead of resetting it. */
+  private eqLevels = new Uint8Array(EQ_COLS).fill(1)
 
   /** Seek: painted while dragging, committed on release — restarting the
    *  buffer on every pointer move stutters, as the other skins found. */
@@ -1111,11 +1111,13 @@ export class FrankensteinSkin implements Skin {
     if (playing && this.freqData) p.audio.getFrequencyData(this.freqData)
 
     for (let i = 0; i < EQ_COLS; i++) {
-      let lit = EQ_IDLE[i]
+      // Only a playing frame writes; the buffer starts on the bottom row, and a
+      // pause therefore keeps the last playing frame on screen.
       if (playing && this.freqData) {
         const bin = Math.min(this.freqData.length - 1, 1 + i * 3)
-        lit = Math.max(1, Math.round((this.freqData[bin] / 255) * EQ_ROWS))
+        this.eqLevels[i] = Math.max(1, Math.round((this.freqData[bin] / 255) * EQ_ROWS))
       }
+      const lit = this.eqLevels[i]
       for (let j = 0; j < EQ_ROWS; j++) {
         const on = j < lit
         ctx.fillStyle = on ? '#85ff72' : '#84ff7220'
