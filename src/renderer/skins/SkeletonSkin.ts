@@ -46,6 +46,7 @@ import seekCrackUrl from '../assets/skeleton-seek-crack.mp3'
 import { applySkinShape } from '../windowShape'
 import { openFolder } from '../openFiles'
 import { formatTime as fmt, durationLabel, probeDurations } from '../trackDurations'
+import { installSeekScrub, type SeekScrub } from '../seekScrub'
 import type { Skin } from './Skin'
 import { logPlayError, type Player } from '../player/Player'
 
@@ -116,9 +117,9 @@ export class SkeletonSkin implements Skin {
   private beatPulses: number[] = []
   private lastBeatAt = 0
 
-  private seeking = false
-  /** True while a pointer drag holds the track paused for the scrub. */
-  private scrubbing = false
+  /** Shared seek scrub (src/renderer/seekScrub.ts); null until mounted. */
+  private scrub: SeekScrub | null = null
+  private get seeking(): boolean { return this.scrub?.seeking ?? false }
   private activeIndex = -1
   private mini = false
   private muted = false
@@ -347,76 +348,14 @@ export class SkeletonSkin implements Skin {
       this.updatePlayState()
     })
 
-    // Seek: paint while dragging, commit on release (restarting the buffer on
-    // every input event would stutter, as in the web build). A pointer scrub
-    // silences the track — only the little bone breaks and the spot being
-    // dragged to should sound — and playback resumes where the thumb is let
-    // go.
-    let scrubMoved = false
-    let scrubWasPlaying = false
-    let lastSeekValue = Number(els.seek.value)
-
-    const endScrub = (): void => {
-      this.scrubbing = false
-      this.seeking = false
-      if (!scrubWasPlaying) return
-      scrubWasPlaying = false
-      p.audio.play()
-    }
-    const commitScrub = (): void => {
-      p.seek(Number(els.seek.value) / 1000)
-      endScrub()
-    }
-
-    els.seek.addEventListener('pointerdown', () => {
-      this.scrubbing = true
-      scrubMoved = false
-      scrubWasPlaying = p.audio.isPlaying
-      // Measure the first movement from where the thumb was, so a click-jump
-      // does not read as a full-speed drag from zero.
-      lastSeekValue = Number(els.seek.value)
-      if (scrubWasPlaying) p.audio.pause()
-    })
-    els.seek.addEventListener('pointerup', () => {
-      if (!this.scrubbing) return
-      if (!scrubMoved) {
-        // A press that changed nothing fires no `change`; bring the sound back.
-        endScrub()
-        return
-      }
-      // `change` normally lands in the same gesture; if it does not, commit.
-      window.setTimeout(() => { if (this.scrubbing) commitScrub() }, 0)
-    })
-    els.seek.addEventListener('pointercancel', () => {
-      if (this.scrubbing) commitScrub()
-    })
-
-    els.seek.addEventListener('input', () => {
-      this.seeking = true
-      if (this.scrubbing) scrubMoved = true
-      const value = Number(els.seek.value)
-      const delta = value - lastSeekValue
+    // Seek: the shared scrub (src/renderer/seekScrub.ts) pauses the track for a
+    // pointer drag and commits on release. The readout follows the thumb, and
+    // the little bone breaks with the drag's speed.
+    this.scrub = installSeekScrub(els.seek, p, (value, delta, audible) => {
       const speed = Math.min(1, Math.abs(delta) / 40)
-      lastSeekValue = value
       const dur = p.audio.duration
-      const cur = dur * (value / 1000)
-      this.paintSeekUi(els.seek.value, cur, dur)
-      // The bone only breaks over a track that was actually playing: a paused
-      // player or the empty startup state stays silent. A pointer scrub paused
-      // the track at pointerdown, so `scrubWasPlaying`, not the live flag,
-      // tells a sounding drag from a quiet one.
-      const audible = this.scrubbing ? scrubWasPlaying : p.audio.isPlaying
+      this.paintSeekUi(els.seek.value, dur * (value / 1000), dur)
       if (audible && dur > 0) p.audio.seekCrack(0.5 + speed * 0.5)
-    })
-    els.seek.addEventListener('change', () => {
-      // A pointer scrub is muted until here; keyboard steps never paused, so
-      // they just commit and let the buffer roll on.
-      if (this.scrubbing) {
-        commitScrub()
-      } else {
-        this.seeking = false
-        p.seek(Number(els.seek.value) / 1000)
-      }
     })
     // Volume: the left bone arm's horizontal bar, and the painted speaker
     // beside it, which mutes without losing the level it was muted from.

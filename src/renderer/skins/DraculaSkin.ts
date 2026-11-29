@@ -38,6 +38,7 @@ import draculaVolPlusUrl from '../assets/dracula-vol-plus.webp'
 import { applySkinShape } from '../windowShape'
 import { openFolder } from '../openFiles'
 import { formatTime as fmt, durationLabel, probeDurations } from '../trackDurations'
+import { installSeekScrub, type SeekScrub } from '../seekScrub'
 import type { Skin } from './Skin'
 import { logPlayError, type Player } from '../player/Player'
 
@@ -188,9 +189,10 @@ export class DraculaSkin implements Skin {
   private levels = new Float32Array(BAR_COUNT)
   private lastFrame = 0
 
-  private seeking = false
-  /** True while a pointer drag holds the track paused for the scrub. */
-  private scrubbing = false
+  /** Shared seek scrub (src/renderer/seekScrub.ts); null until mounted. */
+  private scrub: SeekScrub | null = null
+  private get seeking(): boolean { return this.scrub?.seeking ?? false }
+  private get scrubbing(): boolean { return this.scrub?.scrubbing ?? false }
   /** Kick envelope: fast attack, quick decay, so the curtain thumps. */
   private pulse = 0
   private activeIndex = -1
@@ -387,74 +389,12 @@ export class DraculaSkin implements Skin {
     els.medallion.addEventListener('click', toggle)
     els.miniPlay.addEventListener('click', toggle)
 
-    // Seek: paint while dragging, commit on release (restarting the buffer on
-    // every input event would stutter, as in the web version). The scrub also
-    // silences the track — the whisper and the spot you are dragging to are
-    // all that should sound — and playback resumes where you let go.
-    let scrubMoved = false
-    let scrubWasPlaying = false
-    /** Last seek value, so the whisper follows the drag's speed */
-    let lastSeekValue = 0
-
-    const endScrub = (): void => {
-      this.scrubbing = false
-      this.seeking = false
-      if (!scrubWasPlaying) return
-      scrubWasPlaying = false
-      p.audio.play()
-    }
-    const commitScrub = (): void => {
-      p.seek(Number(els.seek.value) / 1000)
-      endScrub()
-    }
-
-    els.seek.addEventListener('pointerdown', () => {
-      this.scrubbing = true
-      scrubMoved = false
-      scrubWasPlaying = p.audio.isPlaying
-      // Measure the first movement from where the thumb was, so a click-jump
-      // does not read as a full-speed drag from zero.
-      lastSeekValue = Number(els.seek.value)
-      if (scrubWasPlaying) p.audio.pause()
-    })
-    els.seek.addEventListener('pointerup', () => {
-      if (!this.scrubbing) return
-      if (!scrubMoved) {
-        // A press that changed nothing fires no `change`; bring the sound back.
-        endScrub()
-        return
-      }
-      // `change` normally lands in the same gesture; if it does not, commit.
-      window.setTimeout(() => { if (this.scrubbing) commitScrub() }, 0)
-    })
-    els.seek.addEventListener('pointercancel', () => {
-      if (this.scrubbing) commitScrub()
-    })
-
-    els.seek.addEventListener('input', () => {
-      this.seeking = true
-      if (this.scrubbing) scrubMoved = true
-      // The blood line whispers only over a track that was actually playing:
-      // a paused player or the empty startup state stays silent. A pointer
-      // scrub paused the track at pointerdown, so it is `scrubWasPlaying`, not
-      // the live flag, that tells a sounding drag from a quiet one.
-      const value = Number(els.seek.value)
-      const delta = value - lastSeekValue
+    // Seek: the shared scrub (src/renderer/seekScrub.ts) pauses the track for a
+    // pointer drag and commits on release. The blood line whispers with the
+    // drag's speed; backward drags play the whisper mirrored.
+    this.scrub = installSeekScrub(els.seek, p, (_value, delta, audible) => {
       const speed = Math.min(1, Math.abs(delta) / 45)
-      lastSeekValue = value
-      const audible = this.scrubbing ? scrubWasPlaying : p.audio.isPlaying
-      // Backward drags play the whisper mirrored, forward drags as recorded.
       if (audible) p.audio.seekWhisper(0.45 + speed * 0.55, delta < 0)
-    })
-    els.seek.addEventListener('change', () => {
-      // A pointer scrub is muted until here; keyboard steps never paused, so
-      // they just commit and let the buffer roll on.
-      if (this.scrubbing) {
-        commitScrub()
-      } else {
-        this.seeking = false
-        p.seek(Number(els.seek.value) / 1000)
-      }
     })
 
     // Volume → the jeweled minus / plus at the ends of the blood line
