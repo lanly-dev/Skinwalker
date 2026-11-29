@@ -98,7 +98,7 @@ MIT — See [LICENSE](LICENSE) file for details.
 
 ## Credits
 
-- **Seek sound samples:** `src/renderer/assets/dracula-seek-whisper.webm`, `src/renderer/assets/skeleton-seek-crack.mp3` [MAINTAINER: name the source and licence of each, or say you recorded them]
+- **Seek sound samples:** `src/renderer/assets/dracula-seek-whisper.webm` and `src/renderer/assets/skeleton-seek-crack.mp3`, from Pixabay (pixabay.com) under the Pixabay Content License; the whisper is re-encoded to Opus. [MAINTAINER: optional, add the two Pixabay page links]
 - **Demo Music:** Kevin MacLeod (incompetech.com) — Licensed under CC BY 4.0
 - **Font:** Pirata One by Rodrigo Fuenzalida and Nicolas Massi, SIL Open Font License 1.1 (licence: `src/renderer/assets/fonts/OFL.txt`)
 - **Synthesis Algorithm:** Inspired by boba.page reference implementation
