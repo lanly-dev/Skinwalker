@@ -41,7 +41,7 @@ import miniDialFace from '../assets/frankenstein-mini-dial-face.webp'
 import miniGear from '../assets/frankenstein-mini-gear.webp?no-inline'
 import miniBigGear from '../assets/frankenstein-mini-big-gear.webp?no-inline'
 import miniBigGearBed from '../assets/frankenstein-mini-big-gear-bed.webp?no-inline'
-import miniBigGearWire from '../assets/frankenstein-mini-big-gear-wire.png?no-inline'
+import miniBigGearWire from '../assets/frankenstein-mini-big-gear-wire.webp?no-inline'
 import miniCloseFace from '../assets/frankenstein-mini-close-face.webp?no-inline'
 // The compass needle is lifted off an inpainted compass face so it can stutter
 // without the baked needle showing underneath.
