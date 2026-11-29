@@ -1590,7 +1590,8 @@ input[type="range"]::-moz-range-thumb {
    gear never shows through the turning one's gaps and the bed's own edges
    stay invisible against the hand. The small brass gear (98×96 at 346,960)
    then turns clockwise on top of it, and the green wire that crossed the big
-   crop is lifted back over both gears and stays put. The X face is its own
+   crop is lifted back over both gears and stays put (its PNG is cut at the
+   bed's 380×368 crop, so it uses the bed's box). The X face is its own
    crop at the close plate's bbox, crisp and turned with the small gear on the
    same angle; the buttons above stay the hits. */
 .frankenstein-skin .fr-mini-big-gear-bed {
@@ -1601,13 +1602,23 @@ input[type="range"]::-moz-range-thumb {
   height: 23%;
   pointer-events: none;
 }
-.frankenstein-skin .fr-mini-big-gear,
-.frankenstein-skin .fr-mini-big-wire {
+.frankenstein-skin .fr-mini-big-gear {
   position: absolute;
   left: 18.7732%;
   top: 54.375%;
   width: 22.9885%;
   height: 18%;
+  pointer-events: none;
+}
+/* The wire layer is cut at the bed's 380×368 crop (the gear plus its 40 art-px
+   palm margin), not at the gear's own 300×288 crop, so it takes the bed's box
+   and the arm edge it carries stays registered with the painted hand. */
+.frankenstein-skin .fr-mini-big-wire {
+  position: absolute;
+  left: 15.7088%;
+  top: 51.875%;
+  width: 29.1188%;
+  height: 23%;
   pointer-events: none;
 }
 .frankenstein-skin .fr-mini-gear {

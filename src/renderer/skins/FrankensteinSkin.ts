@@ -35,12 +35,13 @@ import miniPlate from '../assets/frankenstein-mini.webp'
 import miniDialFace from '../assets/frankenstein-mini-dial-face.webp'
 // The mini hand's big gear turns counter-clockwise over a bed cut from its own
 // socket, while the small gear turns clockwise over it; the green wire that
-// crosses the big gear is lifted back out in front. The gears and the close
-// bolt's X face are 1:1 plate crops, so the painted look survives the layers.
+// crosses the big gear is lifted back out in front and is cut at the bed's
+// 380×368 crop, so it shares the bed's box. The gears and the close bolt's X
+// face are 1:1 plate crops, so the painted look survives the layers.
 import miniGear from '../assets/frankenstein-mini-gear.webp?no-inline'
 import miniBigGear from '../assets/frankenstein-mini-big-gear.webp?no-inline'
 import miniBigGearBed from '../assets/frankenstein-mini-big-gear-bed.webp?no-inline'
-import miniBigGearWire from '../assets/frankenstein-mini-big-gear-wire.webp?no-inline'
+import miniBigGearWire from '../assets/frankenstein-mini-big-gear-wire.png?no-inline'
 import miniCloseFace from '../assets/frankenstein-mini-close-face.webp?no-inline'
 // The compass needle is lifted off an inpainted compass face so it can stutter
 // without the baked needle showing underneath.
