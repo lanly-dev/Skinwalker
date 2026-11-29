@@ -22,6 +22,9 @@ export default defineConfig({
     publicDir: resolve(__dirname, 'public'),
     build: {
       outDir: 'out/renderer',
+      // Never inline assets as data: URLs: the renderer CSP (default-src 'self')
+      // refuses data: images, so an inlined asset would be blocked in the build.
+      assetsInlineLimit: 0,
     },
   },
 })

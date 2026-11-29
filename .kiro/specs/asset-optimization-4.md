@@ -1,6 +1,6 @@
 # Asset Optimization, Pass 4 (and whether to combine)
 
-**Status:** In Progress
+**Status:** Complete (2026-11-28); in-app check pending
 **Created:** 2026-11-28
 **Owner:** Maintainer
 **Implementation:** Kiro
@@ -34,9 +34,16 @@ Combining would mean rewriting every `background-position` and image box.
 3. Six new Frankenstein mini layers are stored far above their q92 size with a mean RGB difference under 2 of 255 at q92.
 
 ## Requirements
-- [ ] R1: `assetsInlineLimit: 0` in the renderer build config, so no image is ever inlined; the built JS and CSS contain no `data:image`.
-- [ ] R2: Delete the two unused files.
-- [ ] R3: Re-encode at q92, exact alpha (alpha max diff 0): `frankenstein-mini-big-gear`, `-big-gear-bed`, `-big-gear-wire`, `-close-face`, `-compass-bed`, `-gear`. Leave `-compass-needle` (diff 3.66) and `frankenstein-mini` (q92 is larger).
-- [ ] R4: Typecheck and build pass.
+- [x] R1: `assetsInlineLimit: 0` in the renderer build config, so no image is ever inlined; the built JS and CSS contain no `data:image`.
+- [x] R2: Delete the two unused files.
+- [x] R3: Re-encode at q92, exact alpha (alpha max diff 0): `frankenstein-mini-big-gear`, `-big-gear-bed`, `-big-gear-wire`, `-close-face`, `-compass-bed`, `-gear`. Leave `-compass-needle` (diff 3.66) and `frankenstein-mini` (q92 is larger).
+- [x] R4: Typecheck and build pass.
 
 ## Results
+- `electron.vite.config.ts`: `assetsInlineLimit: 0`. After `npm run build` the renderer JS and CSS contain 0 `data:image` URLs (2 before), and `skeleton-eye-pair` and `skeleton-row-skull` are emitted as files.
+- Deleted the two unused Frankenstein mini files (9,816 B).
+- Six Frankenstein mini layers re-encoded once: 195,028 B -> 67,502 B (-127.5 KB, -65%). Alpha max diff 0; mean RGB diff 0.46 to 1.79 of 255.
+- Source assets: about 1,320 KB at `6826cf3` -> 1,182 KB.
+- Typecheck and build pass.
+- The `?no-inline` suffixes on the Frankenstein mini imports are now redundant but harmless; left as they are.
+- [MAINTAINER: run `npm run package` and check the Skeleton eyes and playlist row skulls show in the packaged app.]
