@@ -1,6 +1,6 @@
 /** Tuning for the seek whisper: slices of the shipped ghost whisper sample
- *  (dracula-seek-whisper.mp3), played as they are. Every number that shapes
- *  the seek sound lives here, so the playback code below reads as wiring. */
+ *  (dracula-seek-whisper.webm, 48 kbps Opus), played as they are. Every number
+ *  that shapes the seek sound lives here, so the code below reads as wiring. */
 const WHISPER = {
   /** Minimum gap between slices: a seek fires ~60 input events a second. */
   spacing: 0.18,
@@ -17,8 +17,6 @@ const WHISPER = {
   pan: 0.2,
   /** Keep slices clear of the sample's first and last moments. */
   edge: 0.4,
-  /** A moment past the envelope, so the stop never clips a ramp. */
-  tail: 0.02,
 } as const
 
 /**
@@ -164,17 +162,16 @@ export class AudioEngine {
 
   /** Decode the shipped whisper sample once. Safe to call on every mount; a
    *  failed load only leaves the seek silent. */
-  loadSeekWhisper(url: string): Promise<void> {
+  loadSeekWhisper(url: string): void {
     this.seekSampleLoad ??= (async () => {
       this.seekSample = await this.ctx.decodeAudioData(await this.readBytes(url))
     })().catch((err) => {
       console.warn('Seek whisper failed to load:', err)
     })
-    return this.seekSampleLoad
   }
 
   /** The blood line's ghost: a whisper sliced straight out of the shipped
-   *  clip (Pixabay Content License, see dracula-seek-whisper.mp3). Each seek
+   *  clip (Pixabay Content License, see dracula-seek-whisper.webm). Each seek
    *  step plays a random slice of it at its own speed, panned and faded, so a
    *  slow crawl murmurs and a fast scrub rises into a hiss. `intensity` (0..1)
    *  is drag speed, and the player's volume still applies. */
@@ -212,8 +209,8 @@ export class AudioEngine {
     env.connect(pan)
     pan.connect(ctx.destination)
 
+    // The third argument already stops the source at the end of the slice.
     src.start(now, offset, slice)
-    src.stop(now + slice + WHISPER.tail)
     src.onended = () => {
       pan.disconnect()
       env.disconnect()

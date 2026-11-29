@@ -25,8 +25,9 @@
 import draculaFrameUrl from '../assets/dracula-frame.webp'
 import draculaBatUrl from '../assets/dracula-bat.webp'
 /** The seek whisper: "strange whispers" by u_5hx6qi66bg, used under the
- *  Pixabay Content License; playback slices it. */
-import draculaSeekWhisperUrl from '../assets/dracula-seek-whisper.mp3'
+ *  Pixabay Content License; playback slices it. Re-encoded from the source
+ *  MP3 to 48 kbps Opus/WebM (348 KB -> 66 KB) with levels within 0.1 dB. */
+import draculaSeekWhisperUrl from '../assets/dracula-seek-whisper.webm'
 import draculaCapeGlowUrl from '../assets/dracula-cape-glow.png'
 import draculaToolsUrl from '../assets/dracula-tools.webp'
 import draculaHandLeftUrl from '../assets/dracula-hand-glow-left.webp'
@@ -190,8 +191,6 @@ export class DraculaSkin implements Skin {
   private seeking = false
   /** True while a pointer drag holds the track paused for the scrub. */
   private scrubbing = false
-  /** Last seek value, so the scrub's whisper follows the drag's speed */
-  private lastSeekValue = 0
   /** Kick envelope: fast attack, quick decay, so the curtain thumps. */
   private pulse = 0
   private activeIndex = -1
@@ -223,8 +222,8 @@ export class DraculaSkin implements Skin {
     this.container.innerHTML = this.template()
     app.innerHTML = ''
     app.appendChild(this.container)
-    // Seek sound: decoded once, then played as reversed slices.
-    void player.audio.loadSeekWhisper(draculaSeekWhisperUrl)
+    // Seek sound: decoded once, then played as slices of the sample.
+    player.audio.loadSeekWhisper(draculaSeekWhisperUrl)
 
     this.freqData = new Uint8Array(player.audio.analyser.frequencyBinCount) as Uint8Array<ArrayBuffer>
     this.waveData = new Uint8Array(128) as Uint8Array<ArrayBuffer>
@@ -394,6 +393,8 @@ export class DraculaSkin implements Skin {
     // all that should sound — and playback resumes where you let go.
     let scrubMoved = false
     let scrubWasPlaying = false
+    /** Last seek value, so the whisper follows the drag's speed */
+    let lastSeekValue = 0
 
     const endScrub = (): void => {
       this.scrubbing = false
@@ -401,7 +402,6 @@ export class DraculaSkin implements Skin {
       if (!scrubWasPlaying) return
       scrubWasPlaying = false
       p.audio.play()
-      this.updatePlayState()
     }
     const commitScrub = (): void => {
       p.seek(Number(els.seek.value) / 1000)
@@ -431,21 +431,15 @@ export class DraculaSkin implements Skin {
     els.seek.addEventListener('input', () => {
       this.seeking = true
       if (this.scrubbing) scrubMoved = true
-      const value = Number(els.seek.value)
-      const dur = p.audio.duration
-      const cur = dur * (value / 1000)
-      els.seek.style.setProperty('--progress', `${value / 10}%`)
-      els.blood.style.setProperty('--progress', `${value / 10}%`)
-      els.elapsed.textContent = fmt(cur)
-      els.remaining.textContent = `-${fmt(Math.max(0, dur - cur))}`
       // The blood line whispers only over a track that was actually playing:
       // a paused player or the empty startup state stays silent. A pointer
       // scrub paused the track at pointerdown, so it is `scrubWasPlaying`, not
       // the live flag, that tells a sounding drag from a quiet one.
-      const speed = Math.min(1, Math.abs(value - this.lastSeekValue) / 45)
-      this.lastSeekValue = value
+      const value = Number(els.seek.value)
+      const speed = Math.min(1, Math.abs(value - lastSeekValue) / 45)
+      lastSeekValue = value
       const audible = this.scrubbing ? scrubWasPlaying : p.audio.isPlaying
-      if (dur > 0 && audible) p.audio.seekWhisper(0.45 + speed * 0.55)
+      if (audible) p.audio.seekWhisper(0.45 + speed * 0.55)
     })
     els.seek.addEventListener('change', () => {
       // A pointer scrub is muted until here; keyboard steps never paused, so
@@ -952,15 +946,17 @@ export class DraculaSkin implements Skin {
     if (!els || !p) return
 
     const dur = p.audio.duration
-    const cur = Math.min(p.audio.currentTime, dur || 0)
-
     if (!this.seeking && dur > 0) {
-      const value = String(Math.round((cur / dur) * 1000))
+      const value = String(Math.round((p.audio.currentTime / dur) * 1000))
       if (els.seek.value !== value) els.seek.value = value
     }
-    els.seek.style.setProperty('--progress', `${Number(els.seek.value) / 10}%`)
-    els.blood.style.setProperty('--progress', `${Number(els.seek.value) / 10}%`)
 
+    // The slider is the one source for both the fill and the readout, so a
+    // drag keeps them on the dragged spot even while the track is paused.
+    const value = Number(els.seek.value)
+    const cur = dur * (value / 1000)
+    els.seek.style.setProperty('--progress', `${value / 10}%`)
+    els.blood.style.setProperty('--progress', `${value / 10}%`)
     const elapsedText = fmt(cur)
     if (els.elapsed.textContent !== elapsedText) els.elapsed.textContent = elapsedText
     const remainingText = `-${fmt(Math.max(0, dur - cur))}`
