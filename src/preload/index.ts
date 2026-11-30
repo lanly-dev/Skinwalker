@@ -4,6 +4,7 @@
  */
 import { contextBridge, ipcRenderer } from 'electron'
 import { exposeElectronAPI } from '@electron-toolkit/preload'
+import type { MediaCommand } from '../main/thumbar'
 
 exposeElectronAPI()
 
@@ -27,7 +28,7 @@ contextBridge.exposeInMainWorld('skinwalker', {
   ) => ipcRenderer.send('window:set-shape', { rects, from }),
 
   /** Taskbar thumbnail buttons: commands in, play state out */
-  onMediaCommand: (cb: (command: 'prev' | 'toggle' | 'next') => void) => {
+  onMediaCommand: (cb: (command: MediaCommand) => void) => {
     ipcRenderer.on('media:command', (_e, command) => {
       if (command === 'prev' || command === 'toggle' || command === 'next') cb(command)
     })

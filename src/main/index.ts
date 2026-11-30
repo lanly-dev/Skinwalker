@@ -14,6 +14,10 @@ let win: BrowserWindow | null = null
 let lastShape: Array<{ x: number; y: number; width: number; height: number }> = []
 /** Mirrors the renderer's play state for the taskbar thumbnail's middle button. */
 let thumbPlaying = false
+/** The toolbar may only be set once the window has shown: Windows drops a
+ *  toolbar added to a window with no taskbar button yet, and Electron then
+ *  only ever sends updates for it, so the buttons never appear. */
+let thumbReady = false
 
 function createWindow(): void {
   win = new BrowserWindow({
@@ -44,9 +48,10 @@ function createWindow(): void {
   win.once('ready-to-show', () => {
     win?.show()
     // The taskbar button exists only once the window is shown.
+    thumbReady = true
     if (win) setThumbar(win, thumbPlaying)
-    // Windows can drop the toolbar if it is set before the taskbar button is
-    // fully created, so apply it once more shortly after.
+    // Safety net: apply once more after the taskbar settles (this run is the
+    // configuration confirmed on Windows).
     setTimeout(() => {
       if (win && !win.isDestroyed()) setThumbar(win, thumbPlaying)
     }, 1500)
@@ -198,10 +203,9 @@ ipcMain.on('window:set-shape', (
 /** Renderer reports play state; the thumbnail's middle button follows it. */
 ipcMain.on('media:playing', (_e, playing: unknown) => {
   thumbPlaying = playing === true
-  // Never before the window is shown: Windows ignores a toolbar added to a
-  // window with no taskbar button yet, and Electron then only ever "updates"
-  // the toolbar that was never added. ready-to-show applies it instead.
-  if (win && !win.isDestroyed() && win.isVisible()) setThumbar(win, thumbPlaying)
+  // Not isVisible(): it is false while minimized, which is exactly when the
+  // thumbnail buttons get used.
+  if (thumbReady && win && !win.isDestroyed()) setThumbar(win, thumbPlaying)
 })
 
 ipcMain.on('window:minimize', () => win?.minimize())

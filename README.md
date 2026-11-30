@@ -20,6 +20,7 @@ Skinwalker is an Electron desktop media player where **the skin is a living Hall
 
 - **3 Monster Skins:** Dracula (flagship), Skeleton, Frankenstein. Each carries a "Change skin" control (Dracula's hover tool row, Skeleton's right bone icons, Frankenstein's brass skin pin), so you can cycle through all three; the order wraps back to Dracula. The app reopens on the last skin used.
 - **Audio:** playback through the Web Audio API. "Open folder" loads every audio file in a folder and its subfolders, sorted by name, and replaces the playlist; durations are read from file headers. The three bundled WAV demo tracks were synthesized offline by `npm run generate-tracks`.
+- **Taskbar controls (Windows):** hovering the taskbar icon shows previous, play/pause and next buttons on the preview.
 - **Real-Time Visualizer:** Driven by Web Audio API AnalyserNode
 - **Seek sounds:** scrubbing Dracula's blood line plays a short whisper (reversed when dragging backward); scrubbing the Skeleton's seek plays a bone crunch.
 - **Animated blood drops:** Dracula's blood line has six painted drops that stretch, snap and fall (CSS animation).
