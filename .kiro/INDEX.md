@@ -28,6 +28,7 @@ Timestamps come from `git log` (commit time, Pacific). Re-check with
 | `review-sync-2026-11-29.md` | 2026-11-29 | Complete | This review pass. |
 | `asset-optimization-5.md` | 2026-11-29 (`95dbca5`) | Complete | Baseline before change (`9d72388`). |
 | `shared-seek-scrub.md` | 2026-11-29 (`5a05025`) | Implemented, in-app check pending | Before its change (`15f5aba`). |
+| `taskbar-thumbnail-controls.md` | 2026-11-30 (`f5f35ad`) | Complete (Windows) | Written before the code in the same session, but committed together with it in `f5f35ad`, so git does not show it first. |
 | `remember-last-skin.md` | 2026-11-23 (`3dedc7f`) | Implemented, runtime check pending | Committed before its code (`bd6293f`). |
 | `skin-required-controls.md` | 2026-11-21 | Implemented | Audit of the 10 required controls per skin. Written before the Skeleton and Frankenstein window tools were built. Frankenstein's minimize closed 2026-11-24. |
 
