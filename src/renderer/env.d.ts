@@ -10,6 +10,8 @@ interface SkinwalkerAPI {
     rects: Array<{ x: number; y: number; width: number; height: number }>,
     from?: { width: number; height: number },
   ) => void
+  onMediaCommand: (cb: (command: 'prev' | 'toggle' | 'next') => void) => void
+  reportPlaying: (playing: boolean) => void
   minimize: () => void
   close: () => void
   openAudioFolder: () => Promise<string[]>

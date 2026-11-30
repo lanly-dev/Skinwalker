@@ -26,6 +26,13 @@ contextBridge.exposeInMainWorld('skinwalker', {
     from?: { width: number; height: number },
   ) => ipcRenderer.send('window:set-shape', { rects, from }),
 
+  /** Taskbar thumbnail buttons: commands in, play state out */
+  onMediaCommand: (cb: (command: 'prev' | 'toggle' | 'next') => void) => {
+    ipcRenderer.on('media:command', (_e, command) => {
+      if (command === 'prev' || command === 'toggle' || command === 'next') cb(command)
+    })
+  },
+  reportPlaying: (playing: boolean) => ipcRenderer.send('media:playing', playing),
   minimize: () => ipcRenderer.send('window:minimize'),
   close:    () => ipcRenderer.send('window:close'),
 

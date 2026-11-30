@@ -7,10 +7,13 @@ import { join } from 'path'
 import { readdir, readFile, stat } from 'fs/promises'
 import { fileURLToPath, pathToFileURL } from 'url'
 import { is } from '@electron-toolkit/utils'
+import { setThumbar } from './thumbar'
 
 let win: BrowserWindow | null = null
 /** Last silhouette applied, so a move can drop it and put it back. */
 let lastShape: Array<{ x: number; y: number; width: number; height: number }> = []
+/** Mirrors the renderer's play state for the taskbar thumbnail's middle button. */
+let thumbPlaying = false
 
 function createWindow(): void {
   win = new BrowserWindow({
@@ -38,7 +41,16 @@ function createWindow(): void {
   })
 
   // Show only once ready to avoid blank flash
-  win.once('ready-to-show', () => win?.show())
+  win.once('ready-to-show', () => {
+    win?.show()
+    // The taskbar button exists only once the window is shown.
+    if (win) setThumbar(win, thumbPlaying)
+    // Windows can drop the toolbar if it is set before the taskbar button is
+    // fully created, so apply it once more shortly after.
+    setTimeout(() => {
+      if (win && !win.isDestroyed()) setThumbar(win, thumbPlaying)
+    }, 1500)
+  })
 
   // While the OS moves a shaped window, the region and the painted plate can
   // disagree for a frame — the art reads as sliding out of its own outline.
@@ -181,6 +193,15 @@ ipcMain.on('window:set-shape', (
   } catch (err) {
     console.error('skinwalker: setShape failed', err)
   }
+})
+
+/** Renderer reports play state; the thumbnail's middle button follows it. */
+ipcMain.on('media:playing', (_e, playing: unknown) => {
+  thumbPlaying = playing === true
+  // Never before the window is shown: Windows ignores a toolbar added to a
+  // window with no taskbar button yet, and Electron then only ever "updates"
+  // the toolbar that was never added. ready-to-show applies it instead.
+  if (win && !win.isDestroyed() && win.isVisible()) setThumbar(win, thumbPlaying)
 })
 
 ipcMain.on('window:minimize', () => win?.minimize())

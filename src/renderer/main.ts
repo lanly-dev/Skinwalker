@@ -9,6 +9,7 @@ import { installShapeResize } from './windowShape'
 import { installSkinDrag } from './skinDrag'
 import { openFolder } from './openFiles'
 import { loadLastSkinId } from './lastSkin'
+import { installTaskbarControls } from './taskbarControls'
 import './style.css'
 
 // ── Demo playlist ─────────────────────────────────────────────────────────────
@@ -33,6 +34,7 @@ const lastId = loadLastSkinId()
 player.mountSkin(SKINS.find((skin) => skin.id === lastId) ?? SKINS[0])
 installSkinDrag()
 installShapeResize()
+installTaskbarControls(player)
 
 
 // ── Native file open ──────────────────────────────────────────────────────────
