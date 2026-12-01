@@ -4,7 +4,7 @@
 **Bonus prizes to claim:** Bonus Blog, Social Blitz. Best Demo needs nothing extra.
 [MAINTAINER: confirm. Best Student, Startup, Ghost of Kiroween Past and Kiro Crew only if their conditions are true.]
 **Repo:** https://github.com/lanly-dev/Skinwalker (MIT)
-**App URL:** [MAINTAINER: GitHub release link once published; until then the repo, built with `npm install && npm run dev`.]
+**App URL:** https://github.com/lanly-dev/Skinwalker/releases/tag/v0.1.0 (Windows installer; from source: `npm install && npm run dev`)
 
 ## Skinwalker
 
@@ -46,4 +46,4 @@ Kiro features used: specs, steering, agent hooks, workflows. See the Kiro usage 
 - Specs for this repo were mostly written after the code. See `.kiro/INDEX.md`.
 
 ### Install
-Windows: [MAINTAINER: link to the installer in a release.] The installer is unsigned, so SmartScreen may warn. From source: `npm install`, then `npm run dev`.
+Windows: download `skinwalker.Setup.0.1.0.exe` from https://github.com/lanly-dev/Skinwalker/releases/tag/v0.1.0. The installer is unsigned, so SmartScreen may warn. From source: `npm install`, then `npm run dev`.
