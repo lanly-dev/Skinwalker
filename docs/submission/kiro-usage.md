@@ -3,7 +3,7 @@
 Every statement below is from the repo or `git log`. Anything about your experience is a marker for you to fill in.
 
 ## Kiro surfaces
-[YOU: which of Kiro IDE, CLI, Web, Crew you used, and how they differed. The repo cannot show this.]
+Almost all of the work was done in the Kiro IDE, with a little in Kiro Web. CLI and Crew were not used. The difference that mattered: Kiro Web runs in the cloud, so long tasks kept going overnight without leaving the local machine on.
 
 ## Specs
 - Twenty-three specs in `.kiro/specs/`; `.kiro/INDEX.md` lists each one with its first commit and whether it came before its code.
