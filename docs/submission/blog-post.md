@@ -32,7 +32,7 @@ The part that makes it feel like a costume and not a web page is the window. It 
 
 Kiro wrote the app. I worked almost entirely in the Kiro IDE, and that's where most of the back-and-forth happened: me saying "this hand glow looks pasted on" and Kiro working out why and fixing it.
 
-What made it work over a month of sessions was the stuff in the `.kiro/` folder:
+What made it work about three weeks of sessions was the stuff in the `.kiro/` folder:
 
 - **Steering files** hold the rules that never change: what's in scope (no streaming, no accounts), the controls every skin must have, and conventions for CSS, audio and Electron. I didn't have to repeat "every skin needs a minimize button" every time.
 - **Specs** for each feature: requirements, tasks and acceptance checks, written before the code for the later features. There are 23 now. I'll be honest that the earliest ones were written after the code they describe; the repo's `.kiro/INDEX.md` says which is which.

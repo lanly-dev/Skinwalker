@@ -4,7 +4,7 @@
 **Bonus prizes to claim:** Bonus Blog, Social Blitz. Best Demo needs nothing extra.
 [MAINTAINER: confirm. Best Student, Startup, Ghost of Kiroween Past and Kiro Crew only if their conditions are true.]
 **Repo:** https://github.com/lanly-dev/Skinwalker (MIT)
-**App URL:** https://github.com/lanly-dev/Skinwalker/releases/tag/v0.1.0 (Windows installer; from source: `npm install && npm run dev`)
+**App URL:** https://github.com/lanly-dev/Skinwalker/releases/tag/v0.1.0 (Windows installer and portable exe; from source: `npm install && npm run dev`)
 
 ## Skinwalker
 
@@ -39,11 +39,12 @@ Devpost "Built With" tags: `kiro`, `electron`, `electron-vite`, `typescript`, `w
 Kiro features used: specs, steering, agent hooks, workflows. See the Kiro usage write-up.
 
 ### Disclosures
-- [MAINTAINER: Dracula and Skeleton plates were derived from art on an earlier web version of this player ("Boba web build"). State who made it and who owns it. If it is yours, say it is pre-existing work reused here.]
-- [MAINTAINER: character art was AI-generated. Name the tool.]
+No pre-existing code or work. Everything was created during the Kiroween submission period.
+- Art: the Dracula, Frankenstein and Skeleton art was AI-generated and refined through numerous edits across several AI image services. A separate AI agent was used during the contest to build a throwaway web prototype for generating and laying out that art. Its code was not carried over; the Electron app, audio engine, player and all three skins were written in Kiro. The plates were then edited for the app: backdrops cut to alpha, baked-in buttons painted out, parts separated into control layers.
+- Demo video: the story scenes and the narration voice are AI-generated. Every shot of the app is a real screen recording.
 - Music: "Baba Yaga", "Darkling", "Thief in the Night" by Kevin MacLeod (incompetech.com), CC BY 4.0.
-- Three demo WAVs were synthesized by `scripts/generate-demo-tracks.js`, an algorithm inspired by the same web build.
-- Specs for this repo were mostly written after the code. See `.kiro/INDEX.md`.
-
+- Sound effects: "strange whispers" by u_5hx6qi66bg and "Bones_crunch_human_bone_4" by Bonniefan2004 (via freesound_community), from Pixabay under the Pixabay Content License.
+- Font: Pirata One by Rodrigo Fuenzalida and Nicolas Massi, SIL Open Font License 1.1.
+- Specs: most were written after the code they describe. See `.kiro/INDEX.md`.
 ### Install
-Windows: download `skinwalker.Setup.0.1.0.exe` from https://github.com/lanly-dev/Skinwalker/releases/tag/v0.1.0. The installer is unsigned, so SmartScreen may warn. From source: `npm install`, then `npm run dev`.
+Windows: from https://github.com/lanly-dev/Skinwalker/releases/tag/v0.1.0 download `skinwalker.Setup.0.1.0.exe` (installer) or `skinwalker-portable-0.1.0.exe` (no install). Both are unsigned, so SmartScreen may warn: click More info, then Run anyway. From source: `npm install`, then `npm run dev`.

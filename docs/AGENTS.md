@@ -116,8 +116,8 @@ Sources: the hackathon overview, the Official Rules, and the Resources tab at ki
 - [ ] App runs from a clean install on Windows with no extra dependencies.
 
 ## Packaging checklist
-- [ ] Packaged installer / portable binary (electron-builder), public repo + MIT license + `/.kiro`.
-- [ ] Demo video < 3 min, public YouTube: play a track → close-up of the skin where the anatomy IS the control.
+- [x] Packaged installer / portable binary (electron-builder), public repo + MIT license + `/.kiro`. Release `v0.1.0` (2026-11-30) carries `skinwalker.Setup.0.1.0.exe`; `skinwalker-portable-0.1.0.exe` added 2026-12-02 (built with `electron-builder --win portable`; `package.json` still targets NSIS only).
+- [ ] Demo video < 3 min, public YouTube (script: `docs/submission/demo-script.md`, "The Skins Rise"; story scenes and voice may be AI-generated, app shots must be real recordings): play a track → close-up of the skin where the anatomy IS the control.
 - [ ] Devpost text description + Kiro-usage write-up (specs vs vibe coding, hooks, steering used).
 - [ ] Blog post about the build (Bonus Blog prize) + one social post starting with `#KiroweenHackathon26` (Social Blitz).
 

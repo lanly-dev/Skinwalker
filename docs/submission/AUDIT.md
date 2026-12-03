@@ -17,7 +17,7 @@ UNVERIFIED = could not be checked here.
 | 4 | "Do NOT add the /.kiro directory ... to your .gitignore" | PASS | `git check-ignore -v .kiro .kiro/specs` prints nothing. |
 | 5 | "GitHub (NOT GitLab or BitBucket)" | PASS | `origin` is `github.com/lanly-dev/Skinwalker`. |
 | 6 | New project, built in the Submission Period (from 2026-10-30) | PASS | First commit 2026-11-08 (`321c972`). GitHub `created_at` 2026-11-09. |
-| 7 | "must disclose any other pre-existing code or work" | FAIL (disclosure missing) | `docs/AGENTS.md` says the Dracula plate was "extracted from the reference copy of the web page" of a "Boba web build", and that character art was "generated". No public disclosure of who made the web build, who owns the art, or which tool generated it. See Open Risks 1 and 2. |
+| 7 | "must disclose any other pre-existing code or work" | PASS (draft, maintainer to confirm) | 2026-12-02: maintainer states nothing is pre-existing: the web prototype was made during the contest with another AI agent, and the art was AI-generated across several services. `docs/submission/description.md` Disclosures says so and covers the AI-generated demo scenes and voice. One `[YOU: confirm]` remains on "its code was not carried over". |
 | 8 | No absolute local paths in tracked files | PASS | `git grep -n -I -E 'C:\\Users\|/home/[a-z]'` has hits only in rule text that names the pattern (hook prompts, `docs/AGENTS.md`, steering). No real paths. |
 | 9 | No personal info in tracked files | PASS after fix | The local OS login name appeared in 3 tracked files. Removed in this audit. Maintainer's first name "Lan" appears 10 times in `docs/AGENTS.md`; it matches the public GitHub author name. [MAINTAINER: keep or remove.] |
 | 10 | No secrets or `.env` in tracked files | PASS | No `.env`, `.pem`, `.key` in `git ls-files`. Pattern grep for key/secret/password/token finds only rule text. |
@@ -34,8 +34,8 @@ UNVERIFIED = could not be checked here.
 | 21 | App runs | PASS (partial) | 2026-11-24: `dist/win-unpacked/skinwalker.exe` stayed running 8 s on Windows. No UI was inspected; controls, playback and shape were not exercised by this audit. |
 | 22 | Installer builds | PASS | 2026-11-24: `npm run package` exit 0; `dist/skinwalker Setup 0.1.0.exe` is 140.0 MB after the packaging fix (295.1 MB before). Unsigned. |
 | 23 | Installer branding | PASS | 2026-11-24: `build.win.icon` set to `resources/icon.png`; electron-builder no longer logs the default-icon message. Icon not inspected in Explorer. |
-| 24 | Install steps work as described | UNVERIFIED | The installer was not run. SmartScreen will likely warn (unsigned). |
-| 25 | "Provide a URL to your functional application" / release assets | FAIL | 2026-11-24: `GET /repos/lanly-dev/Skinwalker/releases` returns `[]`. API `description` is still `null`. |
+| 24 | Install steps work as described | PARTLY VERIFIED | 2026-12-02: the unpacked build (2026-11-30) and the portable exe each opened the Skinwalker window on this machine. The installer itself was not run on a clean machine. SmartScreen will warn (unsigned). |
+| 25 | "Provide a URL to your functional application" / release assets | PASS | 2026-11-30: release `v0.1.0` published with `skinwalker.Setup.0.1.0.exe` (SHA-256 4752...0EAA); 2026-12-02: `skinwalker-portable-0.1.0.exe` added (SHA-256 F95A...B5E9). Both re-downloaded and hash-checked. About description and topics drafted, not yet set. |
 | 26 | Demo video under 3 min on public YouTube | UNVERIFIED | Not made by this audit. Needs [YOU]. |
 | 27 | Kiro usage write-up | PASS (draft) | `docs/submission/kiro-usage.md`. Needs maintainer facts. |
 | 28 | Linux and macOS | UNVERIFIED | Only Windows was used. `setShape` is skipped on macOS by code. |
@@ -64,7 +64,7 @@ UNVERIFIED = could not be checked here.
 | Technological Implementation (Kiro use) | Specs came after code. No MCP, custom agents, PBT or tests. Hooks are reminders plus one typecheck. | State it plainly in `docs/submission/kiro-usage.md`. Point to the changes that were spec-first and show their timestamps: `remember-last-skin.md` (`3dedc7f`) before `bd6293f`, and the `skin-required-controls.md` audit (2026-11-21) before the Skeleton and Frankenstein window tools. |
 | Design | Window shape and plates not visually verified in this audit. Packaging fixed 2026-11-24 (rows 23, 34). | Maintainer checks on Windows and records the video. |
 | Innovation | Skin-as-controls idea is clear; Winamp-style skins exist. | Lead with the anatomy table in `docs/README.md`. |
-| Presentation | No video, no release, no About description. | Record the video from `docs/submission/demo-script.md`. Publish a GitHub release. Add an About description. |
+| Presentation | Release published (installer + portable). Screenshots in `docs/screenshots/`. No video yet; About description not set. | Record the video from `docs/submission/demo-script.md`. Set the About description, website and topics. |
 
 ## Not done here (needs your account)
 

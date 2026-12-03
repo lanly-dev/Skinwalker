@@ -6,6 +6,17 @@ A Halloween-themed media player where the monster's anatomy IS the interface —
 ![Electron](https://img.shields.io/badge/Electron-45.4.1-47848F.svg)
 ![TypeScript](https://img.shields.io/badge/TypeScript-7.0.2-3178C6.svg)
 
+## Download
+
+Windows 10/11 (x64): get the [v0.1.0 release](https://github.com/lanly-dev/Skinwalker/releases/tag/v0.1.0). Pick `skinwalker.Setup.0.1.0.exe` to install, or `skinwalker-portable-0.1.0.exe` to run without installing. Both are unsigned, so if SmartScreen appears, click **More info**, then **Run anyway**. Built and tested on Windows only.
+
+## Screenshots
+
+| Dracula | Skeleton | Frankenstein |
+|---|---|---|
+| ![Dracula](docs/screenshots/dracula.png) | ![Skeleton](docs/screenshots/skeleton.png) | ![Frankenstein](docs/screenshots/frankenstein.png) |
+| ![Dracula mini bat](docs/screenshots/dracula-mini.png) | ![Skeleton mini skull](docs/screenshots/skeleton-mini.png) | ![Frankenstein mini heart](docs/screenshots/frankenstein-mini.png) |
+
 ## What Is This?
 
 Skinwalker is an Electron desktop media player where **the skin is a living Halloween monster**. Every body part is a working control:
@@ -24,7 +35,7 @@ Skinwalker is an Electron desktop media player where **the skin is a living Hall
 - **Real-Time Visualizer:** Driven by Web Audio API AnalyserNode
 - **Seek sounds:** scrubbing Dracula's blood line plays a short whisper (reversed when dragging backward); scrubbing the Skeleton's seek plays a bone crunch.
 - **Animated blood drops:** Dracula's blood line has six painted drops that stretch, snap and fall (CSS animation).
-- **Shaped Window:** the window is clipped to the monster silhouette with `setShape` (code path runs on Windows and Linux, skipped on macOS). Checked on Windows only that the packaged app launches; the clipped shape and Linux are UNVERIFIED.
+- **Shaped Window:** the window is clipped to the monster silhouette with `setShape` (code path runs on Windows and Linux, skipped on macOS). Verified on Windows; Linux is UNVERIFIED.
 - **Bundled Tracks:** 6 demo tracks: 3 synthesized WAVs and 3 Kevin MacLeod MP3s (CC BY 4.0)
 
 ## Quick Start
@@ -102,5 +113,6 @@ MIT — See [LICENSE](LICENSE) file for details.
 - **Seek sound samples:** ["strange whispers"](https://pixabay.com/sound-effects/horror-strange-whispers-415245) by u_5hx6qi66bg (`src/renderer/assets/dracula-seek-whisper.webm`, re-encoded to Opus) and ["Bones_crunch_human_bone_4"](https://pixabay.com/sound-effects/horror-bones-crunch-human-bone-4-60367/) by Bonniefan2004 (Freesound), via freesound_community (`src/renderer/assets/skeleton-seek-crack.mp3`) — both from Pixabay under the Pixabay Content License.
 - **Demo Music:** Kevin MacLeod (incompetech.com) — Licensed under CC BY 4.0
 - **Font:** Pirata One by Rodrigo Fuenzalida and Nicolas Massi, SIL Open Font License 1.1 (licence: `src/renderer/assets/fonts/OFL.txt`)
-- **Synthesis Algorithm:** Inspired by boba.page reference implementation
+- **Character art:** AI-generated and refined through many edits across several AI image services, then cut to alpha and layered for the app.
+- **Demo track synthesis:** `scripts/generate-demo-tracks.js`, written for this project.
 - **Built With:** Kiro (steering, hooks, workflow, and spec-guided feature work) alongside other development tools

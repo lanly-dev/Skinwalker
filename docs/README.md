@@ -73,7 +73,7 @@ resources/          # App icon and native assets
 Six demo tracks are included in `public/tracks/`:
 
 **Synthetic (procedurally generated):**
-- **Nocturne In Blood** (54s, WAV) — dark ambient drone from boba.page synthesis
+- **Nocturne In Blood** (54s, WAV) — dark ambient drone, synthesized by `scripts/generate-demo-tracks.js`
 - **Coffin Dream** (58s, WAV) — eerie atmospheric soundscape
 - **Widow's Kiss** (51s, WAV) — haunting ambient composition
 
