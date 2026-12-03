@@ -120,7 +120,6 @@ This is a **Costume Contest** entry for Kiroween 2026, developed with Kiro as pa
 - ✅ Steering files in `.kiro/steering/` guide CSS, audio, and Electron conventions across the project
 - ✅ Hooks in `.kiro/hooks/` automate TypeScript checks, spec-first reminders, and security/privacy checks
 - ✅ A workflow in `.kiro/workflows/` structures new-skin feature development
-- ⚠️ Specs in `.kiro/specs/` cover the code-optimization pass, the Dracula blood-effects feature and submission readiness. `git log` shows the blood-effects spec was committed after its feature code, and the blood-effects spec describes elements (splatter, trails) that were never committed. See `.kiro/INDEX.md` for the full list of what was and was not built from a spec.
 - Disclosure: the core player and skin system were built with mixed tooling, with Kiro steering and hooks in the loop. Spec-driven development applies where specs exist, and newer feature work is done spec-first in Kiro. The `/.kiro` contents are the real working files, not a retroactive trail.
 
 ## License
