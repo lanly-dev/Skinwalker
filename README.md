@@ -1,10 +1,16 @@
-# Skinwalker 🎃
+<p align="center">
+  <img src="resources/icon.png" alt="Skinwalker icon: a shaggy monster clutching a play button" width="160">
+</p>
 
-A Halloween-themed media player where the monster's anatomy IS the interface — Kiroween 2026 Costume Contest entry.
+<h1 align="center">Skinwalker 🎃</h1>
 
-![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![Electron](https://img.shields.io/badge/Electron-45.4.1-47848F.svg)
-![TypeScript](https://img.shields.io/badge/TypeScript-7.0.2-3178C6.svg)
+<p align="center">A Halloween-themed media player where the monster's anatomy IS the interface — Kiroween 2026 Costume Contest entry.</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License">
+  <img src="https://img.shields.io/badge/Electron-45.4.1-47848F.svg" alt="Electron">
+  <img src="https://img.shields.io/badge/TypeScript-7.0.2-3178C6.svg" alt="TypeScript">
+</p>
 
 ## Download
 
@@ -12,10 +18,23 @@ Windows 10/11 (x64): get the [v0.1.0 release](https://github.com/lanly-dev/Skinw
 
 ## Screenshots
 
-| Dracula | Skeleton | Frankenstein |
-|---|---|---|
-| ![Dracula](docs/screenshots/dracula.png) | ![Skeleton](docs/screenshots/skeleton.png) | ![Frankenstein](docs/screenshots/frankenstein.png) |
-| ![Dracula mini bat](docs/screenshots/dracula-mini.png) | ![Skeleton mini skull](docs/screenshots/skeleton-mini.png) | ![Frankenstein mini heart](docs/screenshots/frankenstein-mini.png) |
+<table>
+  <tr>
+    <th width="33%">Dracula</th>
+    <th width="33%">Skeleton</th>
+    <th width="33%">Frankenstein</th>
+  </tr>
+  <tr>
+    <td align="center" valign="middle"><img src="docs/screenshots/dracula.png" alt="Dracula skin" width="240"></td>
+    <td align="center" valign="middle"><img src="docs/screenshots/skeleton.png" alt="Skeleton skin" width="240"></td>
+    <td align="center" valign="middle"><img src="docs/screenshots/frankenstein.png" alt="Frankenstein skin" width="240"></td>
+  </tr>
+  <tr>
+    <td align="center" valign="middle"><img src="docs/screenshots/dracula-mini.png" alt="Dracula mini bat" width="150"></td>
+    <td align="center" valign="middle"><img src="docs/screenshots/skeleton-mini.png" alt="Skeleton mini skull" width="150"></td>
+    <td align="center" valign="middle"><img src="docs/screenshots/frankenstein-mini.png" alt="Frankenstein mini heart" width="150"></td>
+  </tr>
+</table>
 
 ## What Is This?
 
