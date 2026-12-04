@@ -14,7 +14,7 @@
 
 ## Demo
 
-[Watch the demo video on YouTube](https://youtu.be/0KCbA77_VT8) · [Devpost entry](https://devpost.com/software/skinwalker)
+[Watch the demo video on YouTube](https://www.youtube.com/watch?v=0KCbA77_VT8) · [Devpost entry](https://devpost.com/software/skinwalker)
 
 ## Download
 

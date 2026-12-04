@@ -86,13 +86,13 @@ kiro, electron, typescript, web-audio-api, css3
 ```
 https://github.com/lanly-dev/Skinwalker/releases/tag/v0.1.0
 https://github.com/lanly-dev/Skinwalker
-https://youtu.be/v377ZnImdxI
+https://www.youtube.com/watch?v=0KCbA77_VT8
 ```
 
 ### Demo video URL
 
 ```
-https://youtu.be/v377ZnImdxI
+https://www.youtube.com/watch?v=0KCbA77_VT8
 
 Skinwalker — a desktop music player whose skins are living Halloween monsters.
 
