@@ -62,4 +62,4 @@ A shaped, transparent window turns out to be full of surprises:
 
 ## Try it
 
-Skinwalker is free and open source under the MIT license. Windows installer: [v0.1.0 release](https://github.com/lanly-dev/Skinwalker/releases/tag/v0.1.0). Code, specs, steering and hooks: [github.com/lanly-dev/Skinwalker](https://github.com/lanly-dev/Skinwalker).
+Skinwalker is free and open source under the MIT license. Windows installer: [v0.1.0 release](https://github.com/lanly-dev/Skinwalker/releases/tag/v0.1.0). Code, specs, steering and hooks: [github.com/lanly-dev/Skinwalker](https://github.com/lanly-dev/Skinwalker). Devpost entry: [devpost.com/software/skinwalker](https://devpost.com/software/skinwalker).

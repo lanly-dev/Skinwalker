@@ -8,9 +8,13 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License">
-  <img src="https://img.shields.io/badge/Electron-45.4.1-47848F.svg" alt="Electron">
+  <img src="https://img.shields.io/badge/Electron-45.6.1-47848F.svg" alt="Electron">
   <img src="https://img.shields.io/badge/TypeScript-7.0.2-3178C6.svg" alt="TypeScript">
 </p>
+
+## Demo
+
+[Watch the demo video on YouTube](https://youtu.be/v377ZnImdxI) · [Devpost entry](https://devpost.com/software/skinwalker)
 
 ## Download
 
@@ -42,7 +46,7 @@ Skinwalker is an Electron desktop media player where **the skin is a living Hall
 
 - 🌀 **Cape / jaw / skull** → Audio visualizer (varies by skin; see `docs/README.md` for the per-skin anatomy table)
 - 🩸 **Blood line** → Seek bar (Dracula paints the line from the plate artwork, with six animated drops)
-- ❤️ **Medallion** → Play/pause
+- ❤️ **Medallion / pendant / eye** → Play/pause (Dracula / Skeleton / Frankenstein)
 - 🦴 **Hands / bones / bolts** → Previous/Next track
 - 🧛 **Monster body** → Window chrome (frameless, transparent)
 
@@ -72,8 +76,11 @@ npm run dev
 # Build for production
 npm run build
 
-# Package installer
+# Package the Windows installer
 npm run package
+
+# Package the portable exe (after npm run build)
+npx electron-builder --win portable
 ```
 
 ## Project Structure
@@ -95,7 +102,7 @@ skinwalker/
 
 ## Tech Stack
 
-- **Electron 45.4.1** — Desktop app framework
+- **Electron 45.6.1** — Desktop app framework
 - **TypeScript 7.0.2** — Type-safe development
 - **Vite 8** (via electron-vite 6.0) — Fast builds and HMR
 - **Web Audio API** — Audio playback and visualizer
@@ -111,15 +118,18 @@ skinwalker/
 
 This is a **Costume Contest** entry for Kiroween 2026, developed with Kiro as part of a mixed-tooling workflow — see **Kiro Usage** below for the honest breakdown.
 
+- **Devpost:** [devpost.com/software/skinwalker](https://devpost.com/software/skinwalker)
 - **Category:** Costume Contest (spooky UI where every element does functional work)
 - **Deadline:** Friday, December 4, 2026, 2:00 PM PT
 - **Requirements:** new project, MIT license, `.kiro/` folder committed
 
 ### Kiro Usage
 
+- ✅ Specs in `.kiro/specs/` (23) give each feature its requirements, tasks and acceptance checks; `.kiro/INDEX.md` lists which came before their code
 - ✅ Steering files in `.kiro/steering/` guide CSS, audio, and Electron conventions across the project
 - ✅ Hooks in `.kiro/hooks/` automate TypeScript checks, spec-first reminders, and security/privacy checks
 - ✅ A workflow in `.kiro/workflows/` structures new-skin feature development
+- ✅ Kiro IDE for nearly all of the work; Kiro Web for a few long tasks that ran overnight in the cloud
 - Disclosure: the core player and skin system were built with mixed tooling, with Kiro steering and hooks in the loop. Spec-driven development applies where specs exist, and newer feature work is done spec-first in Kiro. The `/.kiro` contents are the real working files, not a retroactive trail.
 
 ## License
@@ -129,7 +139,7 @@ MIT — See [LICENSE](LICENSE) file for details.
 ## Credits
 
 - **Seek sound samples:** ["strange whispers"](https://pixabay.com/sound-effects/horror-strange-whispers-415245) by u_5hx6qi66bg (`src/renderer/assets/dracula-seek-whisper.webm`, re-encoded to Opus) and ["Bones_crunch_human_bone_4"](https://pixabay.com/sound-effects/horror-bones-crunch-human-bone-4-60367/) by Bonniefan2004 (Freesound), via freesound_community (`src/renderer/assets/skeleton-seek-crack.mp3`) — both from Pixabay under the Pixabay Content License.
-- **Demo Music:** Kevin MacLeod (incompetech.com) — Licensed under CC BY 4.0
+- **Demo Music:** "Baba Yaga", "Darkling" and "Thief in the Night" by Kevin MacLeod (incompetech.com), licensed under CC BY 4.0
 - **Font:** Pirata One by Rodrigo Fuenzalida and Nicolas Massi, SIL Open Font License 1.1 (licence: `src/renderer/assets/fonts/OFL.txt`)
 - **Character art:** AI-generated and refined through many edits across several AI image services, then cut to alpha and layered for the app.
 - **Demo track synthesis:** `scripts/generate-demo-tracks.js`, written for this project.

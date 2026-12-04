@@ -4,9 +4,9 @@
 
 ## 1. Project overview
 
-**Project name:** SkinWalker - Windows Media Player
+**Project name:** Skinwalker - Windows Media Player
 
-**Elevator pitch** (171 characters, max 200):
+**Elevator pitch** (max 200 characters):
 
 ```
 Kiroween's costume contest entry: a Windows Media Player dressed as Dracula, Frankenstein and a Skeleton, where every spooky part works. Medallion plays, blood line seeks, bones skip.
@@ -35,7 +35,7 @@ Skinwalker is a Windows music player with three monster skins. The window has no
 - **Frankenstein:** his right eye plays and pauses, his neck bolts skip tracks, the stitched scar seeks, and the gold watch sets volume. The playlist scrolls on a green monitor inside his mouth mask.
 - **Skeleton:** the pendant plays and pauses, the jaw dances to the beat, the bone board holds the playlist, and bone plaques skip tracks.
 
-Change skins mid-song and the music never stops; it just changes bodies. Every skin also has a mini version (Dracula shrinks to a bat). Open a folder to play everything in it, subfolders included. The app remembers your last skin, and hovering its taskbar icon gives you previous, play/pause and next buttons. Six demo tracks are bundled, so it plays the moment it opens.
+Change skins mid-song and the music never stops; it just changes bodies. Every skin also has a mini version (Dracula shrinks to a bat). Open a folder to play everything in it, subfolders included. The app remembers your last skin, and hovering its taskbar icon gives you previous, play/pause and next buttons. Six demo tracks are bundled, so there's music to play the moment it opens. There are no fake controls: every painted part you can see does something.
 
 ## How it got built
 - **Stack:** Electron, electron-vite and TypeScript with vanilla DOM and CSS, no UI framework. Audio runs on the Web Audio API, and the visualizers read a real `AnalyserNode`, not a canned animation.
@@ -60,7 +60,7 @@ Change skins mid-song and the music never stops; it just changes bodies. Every s
 - A ton of trials of art generating directions and manually fixing the artwork.
 - Writing lessons into `docs/AGENTS.md` meant Kiro stopped repeating mistakes between sessions.
 
-## What's next for SkinWalker
+## What's next for Skinwalker
 - A "make your own monster" guide, so anyone can add a skin: one TypeScript module plus its art.
 - More monsters.
 - In-character messages, for example Dracula telling you the coffin is empty when you open a folder with no music.
@@ -128,7 +128,7 @@ No account, login or API key is needed. Everything runs locally.
 
 1. On Windows 10/11 (x64), go to https://github.com/lanly-dev/Skinwalker/releases/tag/v0.1.0 and download skinwalker.Setup.0.1.0.exe (installer) or skinwalker-portable-0.1.0.exe (runs without installing). Both are unsigned, so if SmartScreen appears, click More info, then Run anyway.
 2. The app opens on Dracula with six demo tracks. Press the medallion at his throat to play, drag the blood line to seek, and click the crossed hands for previous/next.
-3. Hover the top of the window to show Dracula's tool row: close, minimize, open folder, change skin, mini bat. "Change skin" cycles Dracula, Skeleton, Frankenstein, and the song keeps playing.
+3. Hover Dracula's cape (the visualizer) to show his tool row: open folder, minimize, close, change skin, mini bat. It also shows whenever music is paused. "Change skin" cycles Dracula, Skeleton, Frankenstein, and the song keeps playing.
 4. Optional: "Open folder" plays every audio file in a folder and its subfolders. Hover the taskbar icon for previous/play/next buttons.
 
 From source: npm install, then npm run dev (needs Node.js).
