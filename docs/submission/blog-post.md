@@ -135,3 +135,5 @@ Skinwalker is free and open source under the MIT license.
 Next I'd like to write a "make your own monster" guide, because a new skin is just one TypeScript module plus its art.
 
 Thanks to the Kiro team for the extra credits that kept the monsters alive to the finish. Happy Kiroween! 🎃
+
+_This post is part of the **Kiroween 2026** hackathon, Costume Contest category._

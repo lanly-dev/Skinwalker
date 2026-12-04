@@ -14,7 +14,7 @@
 
 ## Demo
 
-[Watch the demo video on YouTube](https://www.youtube.com/watch?v=0KCbA77_VT8) · [Devpost entry](https://devpost.com/software/skinwalker)
+[Watch the demo video on YouTube](https://www.youtube.com/watch?v=0KCbA77_VT8) · [Devpost entry](https://devpost.com/software/skinwalker) · [Build story on AWS Builder Center](https://builder.aws.com/content/3MtcXLCd7oYwEiXqsYu70RhJpaz/i-built-a-music-player-that-wears-monsters-with-kiro)
 
 ## Download
 
