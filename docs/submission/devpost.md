@@ -23,8 +23,6 @@ Devpost strips HTML, so the centered icon is a wide transparent banner image.
 ```markdown
 ![Skinwalker icon](https://raw.githubusercontent.com/lanly-dev/Skinwalker/main/docs/submission/assets/icon-banner.png)
 
-**Skinwalker: the media player that wears monsters.**
-
 ## Inspiration
 Windows Media Player skins: the era when a music player could be a strange shaped thing on your desktop instead of a gray rectangle. Kiroween's Costume Contest asks for a haunting interface where the spooky parts do real work, so the idea followed: the skin is a monster, and its body is the player. Every fang, bolt and bone has a job. The app icon says it in one picture: a monster that has grabbed the play button and isn't giving it back.
 
