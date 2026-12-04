@@ -117,7 +117,7 @@ Costume Contest
 
 Bonus Blog, Social Blitz. Best Demo needs nothing extra. Do not claim Best Student; claim Startup, Ghost of Kiroween Past or Kiro Crew only if their conditions are true.
 
-- **Blog post URL:** https://builder.aws.com/content/3MtcXLCd7oYwEiXqsYu70RhJpaz/i-built-a-music-player-monsters-skins-with-kiro
+- **Blog post URL:** https://builder.aws.com/content/3MtcXLCd7oYwEiXqsYu70RhJpaz/i-built-a-music-player-that-wears-monsters-with-kiro
 
 ### Testing instructions or credentials
 

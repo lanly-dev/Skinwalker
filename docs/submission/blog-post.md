@@ -32,27 +32,23 @@ The result is **Skinwalker**, a Windows music player with three monster skins.
 
 ## The monsters
 
-[EDITOR: Tabs — three tabs named Dracula, Frankenstein, Skeleton. Put each block below in its tab.]
-
-**Tab: Dracula**
+### Dracula
 
 Dracula is the flagship. Press the medallion at his throat to play. Drag the blood line painted across his robe to seek, while six blood drops stretch and fall from it. His crossed hands are previous/next, and his cape is a live spectrum visualizer.
 
 Mini mode: Dracula shrinks into a bat.
 
-**Tab: Frankenstein**
+### Frankenstein
 
 Frankenstein plays and pauses with his right eye (the left one follows your cursor). His neck bolts skip tracks, the stitched scar seeks, and the gold watch in his fist sets the volume. The playlist scrolls on a little green monitor inside his mouth mask.
 
 Mini mode: he shrinks to a stitched heart in his hand.
 
-**Tab: Skeleton**
+### Skeleton
 
 The Skeleton uses its pendant as play/pause, its jaw dances to the beat, and the playlist lives on the bone board it holds up. Bone plaques skip tracks.
 
 Mini mode: just the skull.
-
-[EDITOR: end of Tabs]
 
 ---
 
