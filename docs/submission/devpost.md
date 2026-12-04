@@ -24,7 +24,7 @@ Devpost strips HTML, so the centered icon is a wide transparent banner image.
 ![Skinwalker icon](https://raw.githubusercontent.com/lanly-dev/Skinwalker/main/docs/submission/assets/icon-banner.png)
 
 ## Inspiration
-Windows Media Player skins: the era when a music player could be a strange shaped thing on your desktop instead of a gray rectangle. Kiroween's Costume Contest asks for a haunting interface where the spooky parts do real work, so the idea followed: the skin is a monster, and its body is the player. Every fang, bolt and bone has a job. The app icon says it in one picture: a monster that has grabbed the play button and isn't giving it back.
+[Windows Media Player skins](https://wmpskinsarchive.neocities.org/): the era when a music player could be a strange shaped thing on your desktop instead of a gray rectangle. Kiroween's Costume Contest asks for a haunting interface where the spooky parts do real work, so the idea followed: the skin is a monster, and its body is the player. Every fang, bolt and bone has a job. The app icon says it in one picture: a monster that has grabbed the play button and isn't giving it back.
 
 ## What it does
 Skinwalker is a Windows music player with three monster skins. The window has no frame and is cut to the monster's silhouette, so your desktop shows through everywhere the monster isn't.
@@ -33,7 +33,7 @@ Skinwalker is a Windows music player with three monster skins. The window has no
 - **Frankenstein:** his right eye plays and pauses, his neck bolts skip tracks, the stitched scar seeks, and the gold watch sets volume. The playlist scrolls on a green monitor inside his mouth mask.
 - **Skeleton:** the pendant plays and pauses, the jaw dances to the beat, the bone board holds the playlist, and bone plaques skip tracks.
 
-Every skin also has a mini version (Dracula shrinks to a bat). Open a folder to play everything in it, subfolders included. The app remembers your last skin, and hovering its taskbar icon gives you previous, play/pause and next buttons. Six demo tracks are bundled, so there's music to play the moment it opens. There are no fake controls: every painted part you can see does something.
+Every skin also has a mini version (Dracula shrinks to a bat). Open a folder to play everything in it, subfolders included. The app remembers your last skin, and hovering its taskbar icon gives you previous, play/pause and next buttons. Six demo tracks are bundled, so it plays the moment it opens.
 
 ## How it got built
 - **Stack:** Electron, electron-vite and TypeScript with vanilla DOM and CSS, no UI framework. Audio runs on the Web Audio API, and the visualizers read a real `AnalyserNode`, not a canned animation.
@@ -57,8 +57,9 @@ Every skin also has a mini version (Dracula shrinks to a bat). Open a folder to 
 - If the art can carry its own alpha channel, use it. A traced outline always looks worse.
 - A ton of trials of art generating directions and manually fixing the artwork.
 - Writing lessons into `docs/AGENTS.md` meant Kiro stopped repeating mistakes between sessions.
+- Compound engineering
 
-## What's next for Skinwalker
+## What's next for SkinWalker
 - A "make your own monster" guide, so anyone can add a skin: one TypeScript module plus its art.
 - More monsters.
 - In-character messages, for example Dracula telling you the coffin is empty when you open a folder with no music.
