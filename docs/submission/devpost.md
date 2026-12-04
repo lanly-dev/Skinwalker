@@ -33,7 +33,7 @@ Skinwalker is a Windows music player with three monster skins. The window has no
 - **Frankenstein:** his right eye plays and pauses, his neck bolts skip tracks, the stitched scar seeks, and the gold watch sets volume. The playlist scrolls on a green monitor inside his mouth mask.
 - **Skeleton:** the pendant plays and pauses, the jaw dances to the beat, the bone board holds the playlist, and bone plaques skip tracks.
 
-Change skins mid-song and the music never stops; it just changes bodies. Every skin also has a mini version (Dracula shrinks to a bat). Open a folder to play everything in it, subfolders included. The app remembers your last skin, and hovering its taskbar icon gives you previous, play/pause and next buttons. Six demo tracks are bundled, so there's music to play the moment it opens. There are no fake controls: every painted part you can see does something.
+Every skin also has a mini version (Dracula shrinks to a bat). Open a folder to play everything in it, subfolders included. The app remembers your last skin, and hovering its taskbar icon gives you previous, play/pause and next buttons. Six demo tracks are bundled, so there's music to play the moment it opens. There are no fake controls: every painted part you can see does something.
 
 ## How it got built
 - **Stack:** Electron, electron-vite and TypeScript with vanilla DOM and CSS, no UI framework. Audio runs on the Web Audio API, and the visualizers read a real `AnalyserNode`, not a canned animation.
