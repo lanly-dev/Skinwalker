@@ -1,19 +1,15 @@
 # Devpost Submission
 
-Every Devpost field, in form order. Copy the text inside each block. Keep this file as the backup: if Devpost loses a field, paste it again from here.
-
-Remaining `[YOU: ...]` markers are yours to write in your own words or delete before submitting.
-
 ---
 
 ## 1. Project overview
 
-**Project name:** SkinWalker
+**Project name:** SkinWalker - Windows Media Player
 
 **Elevator pitch** (171 characters, max 200):
 
 ```
-Our Kiroween costume: a Windows Media Player dressed as Dracula, Frankenstein and a Skeleton, where every spooky part works. Medallion plays, blood line seeks, bones skip.
+Kiroween's costume contest entry: a Windows Media Player dressed as Dracula, Frankenstein and a Skeleton, where every spooky part works. Medallion plays, blood line seeks, bones skip.
 ```
 
 ---
@@ -41,7 +37,7 @@ Skinwalker is a Windows music player with three monster skins. The window has no
 
 Change skins mid-song and the music never stops; it just changes bodies. Every skin also has a mini version (Dracula shrinks to a bat). Open a folder to play everything in it, subfolders included. The app remembers your last skin, and hovering its taskbar icon gives you previous, play/pause and next buttons. Six demo tracks are bundled, so it plays the moment it opens.
 
-## How we built it
+## How it got built
 - **Stack:** Electron, electron-vite and TypeScript with vanilla DOM and CSS, no UI framework. Audio runs on the Web Audio API, and the visualizers read a real `AnalyserNode`, not a canned animation.
 - **Art:** each skin is one character painting. I cut the backdrop out to a real alpha channel, painted the baked-in buttons out of it, and placed live controls exactly over the painted anatomy. The OS window is then shaped from that same alpha mask, so clicks outside the monster fall through to the desktop.
 - **Kiro:** Kiro wrote the app, almost entirely in the **Kiro IDE**. I used **Kiro Web** for a few long tasks: it runs in the cloud, so work kept going overnight without my machine staying on.
@@ -51,7 +47,7 @@ Change skins mid-song and the music never stops; it just changes bodies. Every s
   - **A workflow** (`.kiro/workflows/`) covers adding a new skin.
   - **Project memory:** `docs/AGENTS.md` is the log of decisions and lessons Kiro reads first each session.
 
-## Challenges we ran into
+## Challenges
 - **Dragging a shaped window:** the silhouette stayed put while the art slid out of it. The fix lifts the window shape for the length of the drag and puts it back when you let go.
 - **High-DPI growth:** moving the window on a 150% display made it grow a few pixels on every drag. Pinning the size with `setBounds` followed by `setSize` stopped it.
 - **The mini bat came out in stripes:** its outline was measured at the full-size window and applied after the window had shrunk, so the wide wing rows were thrown away. The outline now records the size it was measured at and is scaled to fit.
@@ -61,7 +57,7 @@ Change skins mid-song and the music never stops; it just changes bodies. Every s
 
 ## What I learned
 - If the art can carry its own alpha channel, use it. A traced outline always looks worse.
-- A ton of trials of art generating direction and manually fixing art.
+- A ton of trials of art generating directions and manually fixing the artwork.
 - Writing lessons into `docs/AGENTS.md` meant Kiro stopped repeating mistakes between sessions.
 
 ## What's next for SkinWalker
@@ -92,16 +88,23 @@ kiro, electron, typescript, web-audio-api, css3
 ```
 https://github.com/lanly-dev/Skinwalker/releases/tag/v0.1.0
 https://github.com/lanly-dev/Skinwalker
+https://youtu.be/v377ZnImdxI
 ```
-
-### Image gallery
-
-Screenshots in `docs/screenshots/`: `dracula.png`, `skeleton.png`, `frankenstein.png` and the three `-mini.png` files. Skeleton is 3:2 already; the portrait skins get side bars on Devpost.
 
 ### Demo video URL
 
 ```
-[YOU: YouTube link, set to Public]
+https://youtu.be/v377ZnImdxI
+
+Skinwalker — a desktop music player whose skins are living Halloween monsters.
+
+Built for the Kiroween 2026 Hackathon (Costume Contest), spec-first with Kiro.
+
+Source (MIT): https://github.com/lanly-dev/Skinwalker
+
+Music: "Baba Yaga" Kevin MacLeod (incompetech.com), CC BY 4.0 — http://creativecommons.org/licenses/by/4.0/
+
+#KiroweenHackathon26
 ```
 
 ---
@@ -116,8 +119,7 @@ Costume Contest
 
 Bonus Blog, Social Blitz. Best Demo needs nothing extra. Do not claim Best Student; claim Startup, Ghost of Kiroween Past or Kiro Crew only if their conditions are true.
 
-- **Blog post URL:** [YOU: Builder Center article (or dev.to/Medium) URL]
-- **Social post URL:** [YOU: post that starts with `#KiroweenHackathon26`]
+- **Blog post URL:** https://builder.aws.com/content/3MtcXLCd7oYwEiXqsYu70RhJpaz/i-built-a-music-player-monsters-skins-with-kiro
 
 ### Testing instructions or credentials
 
@@ -142,8 +144,6 @@ Skinwalker was built with Kiro, almost entirely in the Kiro IDE, with a little K
 - Agent hooks: 3 hooks in .kiro/hooks/. One reminds Kiro of the rules at session start, one runs the TypeScript typecheck on every save, and one scans for secrets, absolute paths and personal info whenever a commit or push is mentioned.
 - Workflow: .kiro/workflows/new-skin-feature.workflow.json covers adding a new skin.
 - Project memory: docs/AGENTS.md is the decisions-and-lessons log Kiro reads at the start of every session.
-
-Example: for the Windows taskbar buttons, Kiro wrote the spec, implemented the feature, then debugged why the buttons didn't appear. It built small test windows to rule out the transparent frame and the shaped outline, found that the buttons were being set before the window was visible, fixed that, and recorded the lesson in docs/AGENTS.md.
 ```
 
 ### Pre-existing code or work
@@ -154,7 +154,6 @@ No pre-existing code or work. Everything was created during the Kiroween submiss
 Outside tools used during the contest:
 - Art: the Dracula, Frankenstein and Skeleton art was AI-generated and refined through numerous edits across several AI image services. A separate AI agent was used to build a throwaway web prototype for generating and laying out that art. Its code was not carried over. The Electron app, audio engine, player and all three skins were written in Kiro.
 - The plates were then edited for the app: backdrops cut to alpha, baked-in buttons painted out, and parts separated into control layers.
-- Demo video: the story scenes and the narration voice are AI-generated.
 
 Third-party assets (licensed, credited in README.md):
 - Music: "Baba Yaga", "Darkling", "Thief in the Night" by Kevin MacLeod (incompetech.com), CC BY 4.0.
@@ -162,12 +161,10 @@ Third-party assets (licensed, credited in README.md):
 - Font: Pirata One by Rodrigo Fuenzalida and Nicolas Massi, SIL Open Font License 1.1.
 ```
 
-Check before submitting: keep "Its code was not carried over" only if it is true. If the demo video's app shots are animated from the artwork rather than recorded from the running app, say so here too (and see the risk noted in `docs/submission/demo-script.md`).
-
 ---
 
 ## GitHub About box (repo settings, not Devpost)
 
-- **Description:** A Windows music player that wears monsters: Dracula, Frankenstein and a Skeleton, where every body part is a control. Built with Kiro for the Kiroween 2026 hackathon.
+- **Description:** 💀 A Windows music player that wears monster's skin. Built with Kiro for the Kiroween 2026 hackathon
 - **Website:** https://github.com/lanly-dev/Skinwalker/releases/tag/v0.1.0
-- **Topics:** kiro kiroween kiroween-2026 hackathon halloween music-player media-player skins electron typescript web-audio-api audio-visualizer desktop-app windows open-source
+- **Topics:** kiro kiroween music-player windows-media-player
