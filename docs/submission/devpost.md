@@ -1,4 +1,4 @@
-# Devpost Submission (paste-ready)
+# Devpost Submission
 
 Every Devpost field, in form order. Copy the text inside each block. Keep this file as the backup: if Devpost loses a field, paste it again from here.
 
@@ -14,12 +14,6 @@ Remaining `[YOU: ...]` markers are yours to write in your own words or delete be
 
 ```
 Our Kiroween costume: a Windows Media Player dressed as Dracula, Frankenstein and a Skeleton, where every spooky part works. Medallion plays, blood line seeks, bones skip.
-```
-
-Alternative (170 characters):
-
-```
-A Costume Contest entry where the costume is the interface: a Windows Media Player wears Dracula, Frankenstein and a Skeleton, and every spooky part is a working control.
 ```
 
 ---
@@ -56,7 +50,6 @@ Change skins mid-song and the music never stops; it just changes bodies. Every s
   - **Agent hooks** (`.kiro/hooks/`) remind Kiro of the rules at session start, run the typecheck on save, and scan for secrets and absolute paths before every commit.
   - **A workflow** (`.kiro/workflows/`) covers adding a new skin.
   - **Project memory:** `docs/AGENTS.md` is the log of decisions and lessons Kiro reads first each session.
-  - [YOU: one moment where Kiro changed how you worked.]
 
 ## Challenges we ran into
 - **Dragging a shaped window:** the silhouette stayed put while the art slid out of it. The fix lifts the window shape for the length of the drag and puts it back when you let go.
@@ -66,18 +59,10 @@ Change skins mid-song and the music never stops; it just changes bodies. Every s
 - **Hands that clicked on empty robe:** a rectangle around a diagonal hand is mostly cloth. The buttons are now clipped to the hand's own outline.
 - **Taskbar buttons that never showed:** every call reported success. It turned out the first call happened before the window was visible, and Windows silently dropped it.
 
-## Accomplishments that we're proud of
-- There are no fake controls: every painted part you can see does something.
-- The song keeps playing through a change of body.
-- Dracula's seek bar is the painting's own blood line, re-cut from the art.
-- The whole build is in `.kiro/`, along with an honest index of what had a spec and what didn't.
-- [YOU: the moment or detail you're proudest of.]
-
-## What we learned
+## What I learned
 - If the art can carry its own alpha channel, use it. A traced outline always looks worse.
-- Match the approved reference's proportions, not just its parts list. A from-scratch redraw looked flat next to the painted art.
+- A ton of trials of art generating direction and manually fixing art.
 - Writing lessons into `docs/AGENTS.md` meant Kiro stopped repeating mistakes between sessions.
-- [YOU: what spec-driven work with Kiro taught you compared with vibe coding.]
 
 ## What's next for SkinWalker
 - A "make your own monster" guide, so anyone can add a skin: one TypeScript module plus its art.
